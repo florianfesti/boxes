@@ -58,6 +58,8 @@ Use a vector graphics program (like Inkscape) to add any features."""
         self.argparser.add_argument(
             "--is_open", action="store", type=boolarg, default=False,
             help="Label display")        
+        self.argparser.set_defaults(
+            reference=0,is_open=True,base_holes=False)
 
     def render(self):
         x, y, h = self.x, self.y, self.h
@@ -157,10 +159,13 @@ Use a vector graphics program (like Inkscape) to add any features."""
         edge = edges[i]
         prev_edge = edges[i-1]
         next_edge = edges[i+1]
-        sw = prev_edge.endWidth()
-        ew = next_edge.startWidth()
-        pieceWidth = l + sw + ew 
+        pew = prev_edge.endWidth()
+        nsw = next_edge.startWidth()
+        csw = edge.startWidth()
+        cew = edge.endWidth()
+        pieceWidth = l + pew + nsw 
         pieceHeight = thickness
+        prev_char = prev_edge.char
         next_char = next_edge.char
         char = edge.char
         if char == 'f': 
@@ -168,36 +173,49 @@ Use a vector graphics program (like Inkscape) to add any features."""
         diagonal = math.sqrt(2) * thickness
         top_length = pieceWidth - 2 * thickness
         delta = 45
-        if char == 'f' :
-            pieceHeight-=self.thickness
-            if next_char == 'f':
-                diagonal -= math.sqrt(2)*self.thickness
-                top_length += 2*self.thickness
-        if char != next_char:
-            if char == 'F':
-                top_length += 2*self.thickness
-                delta = self.alfa
-                adjustedHeight = self.frame_thickness
-            elif char == 'f':
-                delta = self.beta
-                adjustedHeight = self.adjustedFrameThickness
-            diagonal = adjustedHeight/math.sin(delta/180*math.pi)
-        if char == 'h':
-            extra_h = self.thickness
-            pieceHeight+= extra_h
-            diagonal=math.sqrt(2)*pieceHeight
-            top_length-=2*extra_h
-            pieceWidth-=extra_h
+        t = self.thickness
+        diagonal1=diagonal2=diagonal
+        if cew == 0 :
+            pieceHeight-=t
+            if nsw == 0 or pew==0:
+                diagonal -= math.sqrt(2)*t
+                diagonal1=diagonal2=diagonal
+                top_length += 2*t
+        if cew>nsw:
+            delta = self.alfa
+            adjustedHeight = self.frame_thickness
+            top_length+=t
+            diagonal1 = adjustedHeight/math.sin(delta/180*math.pi)
+        elif cew<nsw:
+            delta = self.beta
+            adjustedHeight = self.adjustedFrameThickness
+            diagonal1 = adjustedHeight/math.sin(delta/180*math.pi)
+        if csw>pew:
+            delta = self.alfa
+            top_length+=t
+            adjustedHeight = self.frame_thickness
+            diagonal2 = adjustedHeight/math.sin(delta/180*math.pi)
+        elif csw <pew:
+            delta = self.beta
+            adjustedHeight = self.adjustedFrameThickness
+            diagonal2 = adjustedHeight/math.sin(delta/180*math.pi)
+
+            if char == 'h':
+                extra_h = t
+                pieceHeight+= extra_h
+                diagonal=math.sqrt(2)*pieceHeight
+                top_length-=2*extra_h
+                pieceWidth-=extra_h
         if self.move(pieceWidth, pieceHeight, 'up', before=True):
             return
-        self.edge(sw)
+        self.edge(pew)
         edge(l)
-        self.edge(ew)
+        self.edge(nsw)
         self.corner(180-delta)
-        self.edges[dove_tail_char](diagonal)
+        self.edges[dove_tail_char](diagonal1)
         self.corner(delta)
         self.edges['e'](top_length)
         self.corner(delta)
-        self.edges[dove_tail_char](diagonal)
+        self.edges[dove_tail_char](diagonal2)
         self.corner(180-delta)
         self.move(pieceWidth, pieceHeight, 'up',label=f"{label}-{char}")

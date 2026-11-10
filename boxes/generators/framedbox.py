@@ -98,34 +98,46 @@ Use a vector graphics program (like Inkscape) to add any features."""
         edges_codes = edges_codes_basedbox if self.base_holes else edges_codes_closedbox
         
         label = f"{self.labels['front']}{postfix}"
+        edges_code = edges_codes["deep"]
         if self.front:
-            self.splitRectangularWall(y, h, "FfFf", move="up", label=label, wallHeight= h+self.thickness+self.spacing if not self.left else 0)
+            self.splitRectangularWall(x, h, edges_code, move="right", label=label)
         else:
-            self.rectangularWall(y, h, "FfFf", move="up", label=label)
-        
-        label = f"{self.labels['back']}{postfix}"
-        if self.back:
-            self.splitRectangularWall(y, h, "FfFf", label=label)
-        else:
-            self.rectangularWall(y, h, "FfFf", label=label)
+            self.rectangularWall(x, h, edges_code, move="right", label=label)
         
         label = f"{self.labels['right']}{postfix}"
+        edges_code = edges_codes["horizontal"]
         if self.right:
-            self.splitRectangularWall(x, h, "FFFF", move="left up", label=label, wallHeight= h+self.thickness+self.spacing if not self.back else 0)
+            self.splitRectangularWall(y, h, edges_code, move="up", label=label, wallHeight= h+self.thickness+self.spacing if not self.front else 0)
         else:
-            self.rectangularWall(x, h, "FFFF", move="left up", label=label)
+            self.rectangularWall(y, h, edges_code, move="up", label=label)
+        
+        label = f"{self.labels['left']}{postfix}"
+        if self.left:
+            self.splitRectangularWall(y, h, edges_code, label=label)
+        else:
+            self.rectangularWall(y, h, edges_code, label=label)
+        
+        label = f"{self.labels['back']}{postfix}"
+        edges_code = edges_codes["deep"]
+        if self.back:
+            self.splitRectangularWall(x, h, edges_code, move="left up", label=label, wallHeight= h+self.thickness+self.spacing if not self.left else 0)
+        else:
+            self.rectangularWall(x, h, edges_code, move="left up", label=label)
 
-        label = f"{self.labels['top']}{postfix}"
-        if self.top:
-            self.splitRectangularWall(x, y, "ffff", move="right", label=label)
-        else:
-            self.rectangularWall(x, y, "ffff", move="right", label=label)
+        if(not self.is_open):
+            label = f"{self.labels['top']}{postfix}"
+            edges_code = edges_codes["top"]
+            if self.top:
+                self.splitRectangularWall(x, y, edges_code, move="right", label=label)
+            else:
+                self.rectangularWall(x, y, edges_code, move="right", label=label)
         
         label = f"{self.labels['bottom']}{postfix}"
+        edges_code = edges_codes["bottom"]
         if self.bottom:
-            self.splitRectangularWall(x, y, "ffff", label=label)
+            self.splitRectangularWall(x, y, edges_code, label=label)
         else:
-            self.rectangularWall(x, y, "ffff", label=label)
+            self.rectangularWall(x, y, edges_code, label=label)
 
     def splitRectangularWall(self, w, h, edges, move=None, label=None, wallHeight=0):
         overallWidth = max(w,h) + self.thickness * 2

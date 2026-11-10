@@ -182,6 +182,12 @@ Use a vector graphics program (like Inkscape) to add any features."""
                 delta = self.beta
                 adjustedHeight = self.adjustedFrameThickness
             diagonal = adjustedHeight/math.sin(delta/180*math.pi)
+        if char == 'h':
+            extra_h = self.thickness
+            pieceHeight+= extra_h
+            diagonal=math.sqrt(2)*pieceHeight
+            top_length-=2*extra_h
+            pieceWidth-=extra_h
         if self.move(pieceWidth, pieceHeight, 'up', before=True):
             return
         self.edge(sw)

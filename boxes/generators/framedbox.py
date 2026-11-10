@@ -58,8 +58,6 @@ Use a vector graphics program (like Inkscape) to add any features."""
         self.argparser.add_argument(
             "--is_open", action="store", type=boolarg, default=False,
             help="Label display")        
-        self.argparser.set_defaults(
-            reference=0,is_open=True,base_holes=False)
 
     def render(self):
         x, y, h = self.x, self.y, self.h

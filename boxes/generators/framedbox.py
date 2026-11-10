@@ -80,12 +80,22 @@ Use a vector graphics program (like Inkscape) to add any features."""
             "front":'Front' if self.verbose_label else 'F',
             "back":'Back' if self.verbose_label else 'BK',
         }
+        vertical_edges_code = "ffff"
+        top_edge_char = 'E' if self.is_open else 'F'
+        edges_codes_closedbox = {
+            "horizontal":f"Ff{top_edge_char}f",
+            "deep":f"FF{top_edge_char}F",
+            "top":vertical_edges_code,
+            "bottom":vertical_edges_code,
+        }
+        edges_codes_basedbox={
+            "horizontal":f"ff{top_edge_char}f",
+            "deep":f"fF{top_edge_char}F",
+            "top":vertical_edges_code,
+            "bottom":"hhhh"
 
-        label = f"{self.labels['left']}{postfix}"
-        if self.left:
-            self.splitRectangularWall(x, h, "FFFF", move="right", label=label)
-        else:
-            self.rectangularWall(x, h, "FFFF", move="right", label=label)
+        }
+        edges_codes = edges_codes_basedbox if self.base_holes else edges_codes_closedbox
         
         label = f"{self.labels['front']}{postfix}"
         if self.front:

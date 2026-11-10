@@ -52,6 +52,9 @@ Use a vector graphics program (like Inkscape) to add any features."""
         self.argparser.add_argument(
             "--verbose_label", action="store", type=boolarg, default=True,
             help="Label display")
+        self.argparser.add_argument(
+            "--base_holes", action="store", type=boolarg, default=False,
+            help="Label display")
 
     def render(self):
         x, y, h = self.x, self.y, self.h

@@ -157,14 +157,12 @@ Use a vector graphics program (like Inkscape) to add any features."""
         edge = edges[i]
         prev_edge = edges[i-1]
         next_edge = edges[i+1]
-        pew = prev_edge.endWidth()
-        nsw = next_edge.startWidth()
-        csw = edge.startWidth()
-        cew = edge.endWidth()
-        pieceWidth = l + pew + nsw 
+        previous_end = prev_edge.endWidth()
+        next_start = next_edge.startWidth()
+        current_start = edge.startWidth()
+        current_end = edge.endWidth()
+        pieceWidth = l + previous_end + next_start 
         pieceHeight = thickness
-        prev_char = prev_edge.char
-        next_char = next_edge.char
         char = edge.char
         if char == 'f': 
             self.moveTo(0,self.thickness)
@@ -173,47 +171,51 @@ Use a vector graphics program (like Inkscape) to add any features."""
         delta = 45
         t = self.thickness
         diagonal1=diagonal2=diagonal
-        if cew == 0 :
+        angle1=angle2=delta
+        if current_end == 0 :
             pieceHeight-=t
-            if nsw == 0 or pew==0:
+            if next_start == 0 or previous_end==0:
                 diagonal -= math.sqrt(2)*t
                 diagonal1=diagonal2=diagonal
-                top_length += 2*t
-        if cew>nsw:
-            delta = self.alfa
+                if next_start == 0:
+                    top_length += t
+                if previous_end == 0:
+                    top_length += t
+        if current_end>next_start:
+            angle1 = self.alfa
             adjustedHeight = self.frame_thickness
             top_length+=t
-            diagonal1 = adjustedHeight/math.sin(delta/180*math.pi)
-        elif cew<nsw:
-            delta = self.beta
+            diagonal1 = adjustedHeight/math.sin(angle1/180*math.pi)
+        elif current_end<next_start:
+            angle1 = self.beta
             adjustedHeight = self.adjustedFrameThickness
-            diagonal1 = adjustedHeight/math.sin(delta/180*math.pi)
-        if csw>pew:
-            delta = self.alfa
+            diagonal1 = adjustedHeight/math.sin(angle1/180*math.pi)
+        if current_start>previous_end:
+            angle2 = self.alfa
             top_length+=t
             adjustedHeight = self.frame_thickness
-            diagonal2 = adjustedHeight/math.sin(delta/180*math.pi)
-        elif csw <pew:
-            delta = self.beta
+            diagonal2 = adjustedHeight/math.sin(angle2/180*math.pi)
+        elif current_start <previous_end:
+            angle2 = self.beta
             adjustedHeight = self.adjustedFrameThickness
-            diagonal2 = adjustedHeight/math.sin(delta/180*math.pi)
+            diagonal2 = adjustedHeight/math.sin(angle2/180*math.pi)
 
-            if char == 'h':
-                extra_h = t
-                pieceHeight+= extra_h
-                diagonal=math.sqrt(2)*pieceHeight
-                top_length-=2*extra_h
-                pieceWidth-=extra_h
+        if char == 'h':
+            extra_h = t
+            pieceHeight+= extra_h
+            diagonal1=diagonal2=math.sqrt(2)*pieceHeight
+            top_length-=2*extra_h
+            pieceWidth-=extra_h
         if self.move(pieceWidth, pieceHeight, 'up', before=True):
             return
-        self.edge(pew)
+        self.edge(previous_end)
         edge(l)
-        self.edge(nsw)
-        self.corner(180-delta)
+        self.edge(next_start)
+        self.corner(180-angle1)
         self.edges[dove_tail_char](diagonal1)
-        self.corner(delta)
+        self.corner(angle1)
         self.edges['e'](top_length)
-        self.corner(delta)
+        self.corner(angle2)
         self.edges[dove_tail_char](diagonal2)
-        self.corner(180-delta)
+        self.corner(180-angle2)
         self.move(pieceWidth, pieceHeight, 'up',label=f"{label}-{char}")

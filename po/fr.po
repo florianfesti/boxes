@@ -2853,6 +2853,19 @@ msgid "hook_extra_height"
 msgstr "crochet hauteur extra"
 
 #. name of box generator
+#: boxes/generators/walldrillholder.py
+msgid "WallDrill"
+msgstr "Support mural pour perceuse"
+
+#. description of WallDrill
+#: boxes/generators/walldrillholder.py
+msgid "Holds a drill to a wall"
+msgstr "Support pour accrocher une perceuse au mur"
+
+msgid "WallDrill Settings"
+msgstr "Réglages du support mural pour perceuse"
+
+#. name of box generator
 #: boxes/generators/wallhook.py
 msgid "WallHook"
 msgstr "Crochet mural"

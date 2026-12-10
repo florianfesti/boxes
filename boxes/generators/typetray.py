@@ -237,7 +237,7 @@ class TypeTray(_TopEdge):
             self.edges[self.top_edge].settings.style = "flush_inset"
             ignore_widths = [1, 3, 4, 6]
 
-        bh = self.back_height if self.top_edge == "e" else 0.0
+        bh = self.back_height if self.top_edge in "eG" else 0.0
 
         self.textcontent = []
         if hasattr(self, "label_text"):

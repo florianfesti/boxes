@@ -12140,6 +12140,19 @@ msgid "WallEdges Settings"
 msgstr ""
 
 #. name of box generator
+#: boxes/generators/walldrillholder.py
+msgid "WallDrill"
+msgstr ""
+
+#. description of WallDrill
+#: boxes/generators/walldrillholder.py
+msgid "Holds a drill to a wall"
+msgstr ""
+
+msgid "WallDrill Settings"
+msgstr ""
+
+#. name of box generator
 #: boxes/generators/wallhook.py
 msgid "WallHook"
 msgstr ""

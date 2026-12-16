@@ -251,8 +251,8 @@ class Rotary(Boxes):
             self.rectangularWall(hw - 2 * t - 2, 60, edges="efef", move="right")
             self.rectangularWall(hw - 4 * t - 4, 60, edges="efef", move="right")
             # Spindle auxiliaries
-            self.parts.waivyKnob(50, callback=lambda: self.nutHole("M8"), move="right")
-            self.parts.waivyKnob(50, callback=lambda: self.nutHole("M8"), move="right")
+            self.parts.wavyKnob(50, callback=lambda: self.nutHole("M8"), move="right")
+            self.parts.wavyKnob(50, callback=lambda: self.nutHole("M8"), move="right")
 
         self.rectangularWall(hw - 2 * t - 4, 60, edges="efef", move="up only")
 
@@ -290,7 +290,7 @@ class Rotary(Boxes):
                 self.rectangularWall(ow, h, edges="hFFH", move="right")
                 self.rectangularWall(ow, h, edges="hFFH", move="right")
             self.rectangularWall(ow, h, edges="hFFH", move="up only")
-        
+
         # Motor block
         mw = 40
         self.rectangularWall(3.6 * d, h, edges=["h", "f", MotorEdge(self, None),"f"], callback=[self.mainPlate], move="up")
@@ -322,6 +322,3 @@ class Rotary(Boxes):
                             hole=self.axle, move="right")
         self.parts.disc(self.diameter - 2 * self.rubberthickness + 4,
                         hole=self.axle, move="right up")
-
-
-

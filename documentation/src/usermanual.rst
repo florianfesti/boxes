@@ -25,9 +25,9 @@ Units of measurements
 
 In general all measurements are in Millimeters (mm). There is no
 option to change the units of measurement and there is no plan to add
-such a option.
+such an option.
 
-A second way to define lengths is as multiple of the material
+A second way to define lengths is as a multiple of the material
 thickness which is one of the standard parameters described
 below. This allows features to retain their proportions even if some
 parts depend on the material thickness.
@@ -114,7 +114,7 @@ support this features but there may be some that don't.
 
 For plywood values of 0.2 to 0.3mm still allow getting the parts out
 by hand (Depending on you laser cutter and the exact material). With
-little more you will need a knife to cut them loose. 
+little more you will need a knife to cut them loose.
 
 inner_corners
 .............
@@ -237,7 +237,7 @@ The generated files uses the following color conventions:
 
 .. glossary::
 
-     Black 
+     Black
         The outer edges of a part
 
      Blue
@@ -249,5 +249,5 @@ The generated files uses the following color conventions:
      Green
         Etchings
 
-Normally you will cut things in the order: Green, Blue, Black. If other 
+Normally you will cut things in the order: Green, Blue, Black. If other
 colors are present, the meaning should hopefully be obvious.

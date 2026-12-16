@@ -15,6 +15,7 @@
 
 from boxes import *
 
+
 class Console2(Boxes):
     """Console with slanted panel and service hatches"""
 
@@ -24,7 +25,7 @@ class Console2(Boxes):
 This box is designed as a housing for electronic projects. It has hatches that can be re-opened with simple tools. It intentionally cannot be opened with bare hands - if build with thin enough material.
 
 #### Caution
-There is a chance that the latches of the back wall or the back wall itself interfere with the front panel or it's mounting frame/lips. The generator does not check for this. So depending on the variant chosen you might need to make the box deeper (increase y parameter) or the panel angle steeper (increase angle parameter) until there is enough room.
+There is a chance that the latches of the back wall or the back wall itself interfere with the front panel or its mounting frame/lips. The generator does not check for this. So depending on the variant chosen you might need to make the box deeper (increase y parameter) or the panel angle steeper (increase angle parameter) until there is enough room.
 
 It's also possible that the frame of the panel interferes with the floor if the hi parameter is too small.
 
@@ -98,7 +99,7 @@ To remove the panel you have to press in the four tabs at the side. It is easies
 
         if self.move(tw, th, move, True):
             return
-        
+
         self.moveTo(0, 1.2*t)
         self.polyline(t, -90, .2*t, 90, 2*t, -90, t, 90, t, 90, t, -90, 3*t,
                       90, t, -90, t, 90, t, 90, 2*t, 90, 0.5*t,
@@ -193,7 +194,7 @@ To remove the panel you have to press in the four tabs at the side. It is easies
 
         t = self.thickness
         bottom = self.edges.get(bottom, bottom)
-        
+
         tw =  borders[0] + 2* self.edges["f"].spacing()
         th = borders[-2] + bottom.spacing() + self.edges["f"].spacing()
         if self.move(tw, th, move, True):
@@ -201,7 +202,7 @@ To remove the panel you have to press in the four tabs at the side. It is easies
 
         d1 = t * math.cos(math.radians(self.angle))
         d2 = t * math.sin(math.radians(self.angle))
-        
+
         self.moveTo(t, 0)
         bottom(borders[0])
         self.corner(90)
@@ -228,13 +229,19 @@ To remove the panel you have to press in the four tabs at the side. It is easies
         else:
             self.edges["f"](borders[-2]+bottom.startwidth())
         self.corner(borders[-1])
-        
+
         self.move(tw, th, move, label=label)
-        
+
     def render(self):
         x, y, h = self.x, self.y, self.h
         t = self.thickness
         bottom = self.edges.get(self.bottom_edge)
+        back_top_edge = "e"
+        top_back_edge = "e"
+
+        if not self.removable_backwall:
+            back_top_edge = "f"
+            top_back_edge = "F"
 
         if self.outside:
             self.x = x = self.adjustSize(x)
@@ -263,7 +270,7 @@ To remove the panel you have to press in the four tabs at the side. It is easies
             self.rectangularWall(borders[4], x, "FEFE", move="right", label="Panel")
 
         if len(borders) == 10:
-            self.rectangularWall(borders[6]-d2, x, "FEFe", move="right", label="Top")
+            self.rectangularWall(borders[6]-d2, x, ("F", "E", "F", top_back_edge), move="right", label="Top")
 
         if self.removable_backwall:
             self.rectangularWall(
@@ -280,7 +287,7 @@ To remove the panel you have to press in the four tabs at the side. It is easies
             self.rectangularWall(t, x, ("F", bottom, "F", "e"),
                                  ignore_widths=[0, 3], move="right", label="Bottom Back")
         else:
-            self.rectangularWall(borders[-2], x, ("F", bottom, "F", "e"),
+            self.rectangularWall(borders[-2], x, ("F", bottom, "F", back_top_edge),
                                  ignore_widths=[0, 3], move="right", label="Back Wall")
 
         # hardware for panel

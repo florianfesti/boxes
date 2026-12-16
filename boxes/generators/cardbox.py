@@ -15,7 +15,7 @@
 #   You should have received a copy of the GNU General Public License
 #   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from boxes import edges, Boxes, BoolArg
+from boxes import BoolArg, Boxes, edges
 
 
 class InsetEdgeSettings(edges.Settings):
@@ -115,20 +115,17 @@ Whole box (early version still missing grip rail on the lid):
     def boxhight(self):
         if self.outside:
             return self.h - 3 * self.thickness
-        else:
-            return self.h
+        return self.h
     @property
     def boxwidth(self):
         return (len(self.sx) + 1) * self.thickness + sum(self.sx)
     @property
     def boxdepth(self):
-        if not self.outside:
-            if self.openingdirection == 'right':
-                return self.y + 2 * self.thickness
-            else:
-                return self.y
-        else:
+        if self.outside:
             return self.y - 2 * self.thickness
+        if self.openingdirection == 'right':
+            return self.y + 2 * self.thickness
+        return self.y
 
     def divider_bottom(self):
         t = self.thickness
@@ -210,7 +207,7 @@ Whole box (early version still missing grip rail on the lid):
                 self.rectangularWall(c, h, "eeee", move="right", label="Back inlay")
 
             if self.add_lidtopper:
-                self.rectangularWall(x, y - 2*t, "eeee", move="right", label="Lid topper")
+                self.rectangularWall(x, y - 2.2*t, "eeee", move="right", label="Lid topper")
 
         elif self.openingdirection == 'front':
             with self.saved_context():
@@ -250,4 +247,4 @@ Whole box (early version still missing grip rail on the lid):
                 self.rectangularWall(h, y, "fAff", move="right", label="Divider")
 
             if self.add_lidtopper:
-                self.rectangularWall(x, y - 2 * t, "eeee", move="right", label="Lid topper (optional)")
+                self.rectangularWall(x - 2.2*t, y, "eeee", move="right", label="Lid topper (optional)")

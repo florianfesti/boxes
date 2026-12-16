@@ -160,6 +160,10 @@ class Settings:
     Overload the absolute_params and relative_params class attributes with
     the supported keys and default values. The values are available via
     attribute access.
+
+    Store values that are not supposed to be changed by the users in class or
+    instance properties. This way API users can set them as needed while still
+    be shared between all (Edge) instances using this settings object.
     """
     absolute_params: dict[str, Any] = {}  # TODO find better typing.
     relative_params: dict[str, Any] = {}  # TODO find better typing.
@@ -268,6 +272,8 @@ class Settings:
                 self.values[name] = value
             elif name in self.relative_params:
                 self.values[name] = value * factor
+            elif hasattr(self, name):
+                setattr(self, name, value)
             else:
                 raise ValueError(f"Unknown parameter for {self.__class__.__name__}: {name}")
         self.checkValues()
@@ -364,8 +370,24 @@ class OutSetEdge(Edge):
     positive = True
 
     def startwidth(self) -> float:
-        return self.boxes.thickness
+        return self.settings if self.settings is not None else self.boxes.thickness
 
+
+class NoopEdge(BaseEdge):
+    """
+    Edge which does nothing, not even turn or move.
+    """
+
+    def __init__(self, boxes, margin=0) -> None:
+        super().__init__(boxes, None)
+        self._margin = margin
+
+    def __call__(self, _, **kw):
+        # cancel turn
+        self.corner(-90)
+
+    def margin(self) -> float:
+        return self._margin
 
 #############################################################################
 ####     MountingEdge
@@ -821,7 +843,6 @@ Values:
 * absolute
   * style : "rectangular" : style of the fingers
   * surroundingspaces : 2.0 : space at the start and end in multiple of normal spaces
-  * angle: 90 : Angle of the walls meeting
 
 * relative (in multiples of thickness)
 
@@ -837,7 +858,6 @@ Values:
     absolute_params = {
         "style": ("rectangular", "springs", "barbs", "snap"),
         "surroundingspaces": 2.0,
-        "angle": 90.0,
     }
 
     relative_params = {
@@ -849,6 +869,8 @@ Values:
         "extra_length": 0.0,
         "bottom_lip": 0.0,
     }
+
+    angle = 90 # Angle of the walls meeting
 
     def checkValues(self) -> None:
         if abs(self.space + self.finger) < 0.1:
@@ -1023,8 +1045,8 @@ class FingerHoles(FingerJointBase):
         """
         Draw holes for a matching finger joint edge
 
-        :param x: position
-        :param y: position
+        :param x: x position
+        :param y: y position
         :param length: length of matching edge
         :param angle:  (Default value = 90)
         :param bedBolts:  (Default value = None)
@@ -1087,7 +1109,6 @@ class FingerHoleEdge(BaseEdge):
         self.edge(length, tabs=2)
 
     def startwidth(self) -> float:
-        """ """
         return self.fingerHoles.settings.edge_width + self.settings.thickness
 
     def margin(self) -> float:
@@ -1188,9 +1209,9 @@ class StackableBaseEdge(BaseEdge):
         if self.bottom and s.bottom_stabilizers:
             with self.saved_context():
                 sp = self.boxes.spacing
-                self.moveTo(-sp / 2, -s.height - sp)
+                self.moveTo(-sp / 2)
                 self.rectangularWall(length - 1.05 * self.boxes.thickness,
-                                     s.bottom_stabilizers)
+                                     s.bottom_stabilizers, move="down")
 
         self.boxes.edge(s.width, tabs=1)
         self.boxes.corner(p * s.angle, r)
@@ -1272,21 +1293,17 @@ class HingeSettings(Settings):
 Values:
 
 * absolute_params
-
- * style : "outset" : "outset" or "flush"
  * outset : False : have lid overlap at the sides (similar to OutSetEdge)
  * pinwidth : 1.0 : set to lower value to get disks surrounding the pins
  * grip_percentage" : 0 : percentage of the lid that should get grips
 
 * relative (in multiples of thickness)
-
  * hingestrength : 1 : thickness of the arc holding the pin in place (multiples of thickness)
  * axle : 2 : diameter of the pin hole (multiples of thickness)
  * grip_length : 0 : fixed length of the grips on he lids (multiples of thickness)
 
 """
     absolute_params = {
-        "style": ("outset", "flush"),
         "outset": False,
         "pinwidth": 0.5,
         "grip_percentage": 0,
@@ -1297,6 +1314,8 @@ Values:
         "axle": 2.0,
         "grip_length": 0,
     }
+
+    style = "outset"  # "outset", "flush", "flush_inset"
 
     def checkValues(self) -> None:
         if self.axle / self.thickness < 0.1:
@@ -1329,7 +1348,14 @@ class Hinge(BaseEdge):
         self.description = self.description + ('', ' (start)', ' (end)', ' (both ends)')[layout]
 
     def margin(self) -> float:
-        return 3 * self.settings.thickness
+        t: float = self.settings.thickness
+        if self.settings.style == "outset":
+            r = 0.5 * self.settings.axle
+            alpha = math.degrees(math.asin(0.5 * t / r))
+            pos = math.cos(math.radians(alpha)) * r
+            return 1.5 * t + pos
+        else: # flush
+            return 0.5 * t + 0.5 * self.settings.axle + self.settings.hingestrength
 
     def outset(self, _reversed: bool = False) -> None:
         t: float = self.settings.thickness
@@ -1391,16 +1417,16 @@ class Hinge(BaseEdge):
         return self.settings.axle + 2.0 * self.settings.hingestrength + 0.5 * self.settings.thickness
 
     def __call__(self, l, **kw):
-        hlen = getattr(self, self.settings.style + 'len', self.outsetlen)()
+        hlen = getattr(self, self.settings.style + 'len', self.flushlen)()
 
-        if self.layout & 1:
-            getattr(self, self.settings.style, self.outset)()
+        if self.layout in (1, 3):
+            getattr(self, self.settings.style, self.flush)()
 
         self.edge(l - (self.layout & 1) * hlen - bool(self.layout & 2) * hlen,
                   tabs=2)
 
-        if self.layout & 2:
-            getattr(self, self.settings.style, self.outset)(True)
+        if self.layout in (2, 3):
+            getattr(self, self.settings.style, self.flush)(True)
 
 
 class HingePin(BaseEdge):
@@ -1428,7 +1454,12 @@ class HingePin(BaseEdge):
         return self.settings.outset * self.boxes.thickness
 
     def margin(self) -> float:
-        return self.settings.thickness
+        if self.settings.outset and (
+                self.settings.grip_percentage > 0.0 or
+                self.settings.grip_length > 0.0 ):
+            return self.settings.thickness + self.boxes.edges['g'].margin()
+        else:
+            return self.settings.thickness
 
     def outset(self, _reversed: bool = False) -> None:
         t: float = self.settings.thickness
@@ -1472,8 +1503,11 @@ class HingePin(BaseEdge):
     def flush(self, _reversed: bool = False) -> None:
         t: float = self.settings.thickness
         pinl = (self.settings.axle ** 2 - t ** 2) ** 0.5 * self.settings.pinwidth
-        d = (self.settings.axle - pinl) / 2.0
-        pin = (self.settings.hingestrength + d, -90.,
+        d = d1 = (self.settings.axle - pinl) / 2.0
+        if self.settings.style == "flush_inset":
+            d1 -= self.settings.thickness
+
+        pin = (self.settings.hingestrength + d1, -90.,
                t, 90.,
                pinl,
                90.,
@@ -1497,6 +1531,8 @@ class HingePin(BaseEdge):
 
     def flushlen(self):
         l = self.settings.hingestrength + self.settings.axle
+        if self.settings.style == "flush_inset":
+            l -= self.settings.thickness
 
         if self.settings.outset:
             l += self.settings.hingestrength + 0.5 * self.settings.thickness
@@ -1504,7 +1540,7 @@ class HingePin(BaseEdge):
         return l
 
     def __call__(self, l, **kw):
-        plen = getattr(self, self.settings.style + 'len', self.outsetlen)()
+        plen = getattr(self, self.settings.style + 'len', self.flushlen)()
         glen = l * self.settings.grip_percentage / 100 + \
                self.settings.grip_length
 
@@ -1513,18 +1549,18 @@ class HingePin(BaseEdge):
 
         glen = min(glen, l - plen)
 
-        if self.layout & 1 and self.layout & 2:
-            getattr(self, self.settings.style, self.outset)()
+        if self.layout == 3:
+            getattr(self, self.settings.style, self.flush)()
             self.edge(l - 2 * plen, tabs=2)
-            getattr(self, self.settings.style, self.outset)(True)
-        elif self.layout & 1:
-            getattr(self, self.settings.style, self.outset)()
+            getattr(self, self.settings.style, self.flush)(True)
+        elif self.layout == 1:
+            getattr(self, self.settings.style, self.flush)()
             self.edge(l - plen - glen, tabs=2)
             self.edges['g'](glen)
-        else:
+        else: # self.layout == 2
             self.edges['g'](glen)
             self.edge(l - plen - glen, tabs=2)
-            getattr(self, self.settings.style, self.outset)(True)
+            getattr(self, self.settings.style, self.flush)(True)
 
 
 #############################################################################

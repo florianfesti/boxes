@@ -1,6 +1,7 @@
 *~
 *.plt
 *.svg
+!examples/*.svg
 *.dxf
 *.pyc
 *.pwj
@@ -16,3 +17,6 @@ documentation/src/generators.inc
 *.ipynb_checkpoints
 venv/
 .vscode/
+tracker.log
+*.isorted
+.DS_Store

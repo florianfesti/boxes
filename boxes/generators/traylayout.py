@@ -14,9 +14,12 @@
 #   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 from __future__ import annotations
 
+import io
+
 import boxes
 from boxes import *
 from boxes import lids
+
 
 class TrayLayoutFile(Boxes):
     """Generate a layout file for a typetray."""
@@ -50,9 +53,9 @@ The actual sizes and all other settings can be entered in the second step."""
         # Use empty open and close methods to avoid initializing the whole drawing infrastructure.
         pass
 
-    def close(self) -> None:
+    def close(self):
         # Use empty open and close methods to avoid initializing the whole drawing infrastructure.
-        pass
+        return io.BytesIO(bytes(str(self), 'utf-8'))
 
     def fillDefault(self, sx: list[float], sy: list[float]) -> None:
         self.sx = sx
@@ -78,9 +81,6 @@ The actual sizes and all other settings can be entered in the second step."""
 
     def render(self) -> None:
         self.fillDefault(self.sx, self.sy)
-        with open(self.output, 'w') as f:
-            f.write(str(self))
-
 
 class TrayLayout(Boxes):
     """Generate a typetray from a layout file."""
@@ -104,7 +104,15 @@ You can replace the space characters representing the floor by a "X" to remove t
         self.buildArgParser("h", "hi", "outside", "sx", "sy")
         if self.UI == "web":
             self.argparser.add_argument(
-                "--layout", action="store", type=str, default="")
+                "--layout", action="store", type=str, default="\n",
+                help="""* Set **sx** and **sy** before editing this!
+* You can still change measurements afterwards
+* You can replace the hyphens and vertical bars representing the walls
+with a space character to remove the walls.
+* You can replace the space characters representing the floor by a "X"
+to remove the floor for this compartment.
+* Resize text area if necessary.""")
+            self.description = ""
         else:
             self.argparser.add_argument(
                 "--input", action="store", type=argparse.FileType('r'),
@@ -256,7 +264,7 @@ You can replace the space characters representing the floor by a "X" to remove t
 
                     lengths.append(self.y[end])
                     if self.vFloor(x, end) == 0 and self.vFloor(x, end + 1) == 0:
-                        edges.append("EDs"[self.hWalls(x, end + 1)])
+                        edges.append("EDS"[self.hWalls(x, end + 1)])
                     else:
                         edges.append("eCs"[self.hWalls(x, end + 1)])
                     lengths.append(self.thickness)
@@ -267,11 +275,12 @@ You can replace the space characters representing the floor by a "X" to remove t
 
                 upper = [{"f": "e",
                           "s": "s",
+                          "S": "s", # abuse for E at bottom
                           "e": "e",
                           "E": "e",
                           "C": "e",
                           "D": "e"}[e] for e in reversed(edges)]
-                edges = ["e" if e == "s" else e for e in edges]
+                edges = ["e" if e == "s" else ("E" if e == "S" else e) for e in edges]
                 self.rectangularWall(sum(lengths), h, [
                     boxes.edges.CompoundEdge(self, edges, lengths),
                     "eFf"[self.hWalls(x, end)],

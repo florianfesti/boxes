@@ -17,6 +17,9 @@ from __future__ import annotations
 
 import argparse
 import copy
+import datetime
+import gettext
+import inspect
 import math
 import random
 import re
@@ -28,21 +31,14 @@ from shlex import quote
 from typing import Any
 from xml.sax.saxutils import quoteattr
 
+import qrcode
 from shapely.geometry import *
 from shapely.ops import split
-import gettext
 
-from boxes import edges
-from boxes import formats
-from boxes import gears
-from boxes import parts
-from boxes import pulley
-from boxes import svgutil
+from boxes import edges, formats, gears, parts, pulley
 from boxes.Color import *
-from boxes.vectors import kerf
-
-import qrcode
 from boxes.qrcode_factory import BoxesQrCodeFactory
+from boxes.vectors import kerf
 
 ### Helpers
 
@@ -99,30 +95,61 @@ def holeCol(func):
 ### Building blocks
 #############################################################################
 
+HexSizes = { # (nut width, nut height, shaft width)
+    "M1.6" : (3.2,  1.3,  1.6),
+    "M2"   : (4,    1.6,  2),
+    "M2.5" : (5,    2.0,  2.5),
+    "M3"   : (5.5,  2.4,  3),
+    "M4"   : (7,    3.2,  4),
+    "M5"   : (8,    4.7,  5),
+    "M6"   : (10,   5.2,  6),
+    "M8"   : (13.7, 6.8,  8),
+    "M10"  : (16,   8.4,  10),
+    "M12"  : (18,   10.8, 12),
+    "M14"  : (21,   12.8, 14),
+    "M16"  : (24,   14.8, 16),
+    "M20"  : (30,   18.0, 20),
+    "M24"  : (36,   21.5, 24),
+    "M30"  : (46,   25.6, 30),
+    "M36"  : (55,   31,   36),
+    "M42"  : (65,   34,   42),
+    "M48"  : (75,   38,   48),
+    "M56"  : (85,   45,   56),
+    "M64"  : (95,   51,   64),
+    "#0"   : (0.156*25.4, 0.050*25.4, 0.060*25.4),
+    "#1"   : (0.156*25.4, 0.050*25.4, 0.073*25.4),
+    "#2"   : (0.188*25.4, 0.066*25.4, 0.086*25.4),
+    "#3"   : (0.188*25.4, 0.066*25.4, 0.099*25.4),
+    "#4"   : (0.250*25.4, 0.098*25.4, 0.112*25.4),
+    "#5"   : (0.312*25.4, 0.114*25.4, 0.125*25.4),
+    "#6"   : (0.312*25.4, 0.114*25.4, 0.138*25.4),
+    "#8"   : (0.344*25.4, 0.130*25.4, 0.164*25.4),
+    "#10"  : (0.375*25.4, 0.130*25.4, 0.190*25.4),
+    "#12"  : (0.438*25.4, 0.161*25.4, 0.216*25.4),
+    "1/4"  : (0.438*25.4, 0.226*25.4, 0.250*25.4),
+    "5/16" : (0.562*25.4, 0.273*25.4, (5/16 )*25.4),
+    "3/8"  : (0.625*25.4, 0.337*25.4, (3/8  )*25.4),
+    "7/16" : (0.688*25.4, 0.385*25.4, (7/16 )*25.4),
+    "1/2"  : (0.750*25.4, 0.448*25.4, (1/2  )*25.4),
+    "9/16" : (0.875*25.4, 0.496*25.4, (9/16 )*25.4),
+    "5/8"  : (0.938*25.4, 0.559*25.4, (5/8  )*25.4),
+    "3/4"  : (1.125*25.4, 0.665*25.4, (3/4  )*25.4),
+    "7/8"  : (1.312*25.4, 0.776*25.4, (7/8  )*25.4),
+    "1"    : (1.500*25.4, 0.887*25.4, (1    )*25.4),
+    "1-1/8": (1.688*25.4, 0.999*25.4, (1+1/8)*25.4),
+    "1-1/4": (1.875*25.4, 1.094*25.4, (1+1/4)*25.4),
+    "1-3/8": (2.062*25.4, 1.206*25.4, (1+3/8)*25.4),
+    "1-1/2": (2.250*25.4, 1.317*25.4, (1+1/2)*25.4),
+    "1-5/8": (2.438*25.4, 1.429*25.4, (1+5/8)*25.4),
+    "1-3/4": (2.625*25.4, 1.540*25.4, (1+3/4)*25.4),
+    "1-7/8": (2.813*25.4, 1.651*25.4, (1+7/8)*25.4),
+    "2"    : (3.000*25.4, 1.763*25.4, (2    )*25.4),
+    "2-1/4": (3.375*25.4, 1.986*25.4, (2+1/4)*25.4),
+    "2-1/2": (3.750*25.4, 2.209*25.4, (2+1/2)*25.4),
+}
+
 class NutHole:
     """Draw a hex nut"""
-    sizes = {
-        "M1.6": (3.2, 1.3),
-        "M2": (4, 1.6),
-        "M2.5": (5, 2.0),
-        "M3": (5.5, 2.4),
-        "M4": (7, 3.2),
-        "M5": (8, 4.7),
-        "M6": (10, 5.2),
-        "M8": (13.7, 6.8),
-        "M10": (16, 8.4),
-        "M12": (18, 10.8),
-        "M14": (21, 12.8),
-        "M16": (24, 14.8),
-        "M20": (30, 18.0),
-        "M24": (36, 21.5),
-        "M30": (46, 25.6),
-        "M36": (55, 31),
-        "M42": (65, 34),
-        "M48": (75, 38),
-        "M56": (85, 45),
-        "M64": (95, 51),
-    }
 
     def __init__(self, boxes, settings) -> None:
         self.boxes = boxes
@@ -135,7 +162,7 @@ class NutHole:
     @restore
     @holeCol
     def __call__(self, size, x=0, y=0, angle=0):
-        size = self.sizes.get(size, (size,))[0]
+        size = HexSizes.get(size, (size,))[0]
         side = size / 3 ** 0.5
         self.boxes.moveTo(x, y, angle)
         self.boxes.moveTo(-0.5 * side, 0.5 * size, angle)
@@ -293,24 +320,30 @@ class Boxes:
     def __init__(self) -> None:
         self.formats = formats.Formats()
         self.ctx = None
-        description: str = self.__doc__ or ""
+        description: str = ""
+        if self.__doc__:
+            description = inspect.cleandoc(self.__doc__)
         if self.description:
             description += "\n\n" + self.description
         self.argparser = ArgumentParser(description=description)
         self.edgesettings: dict[Any, Any] = {}
-        self.inkscapefile = None
         self.non_default_args: dict[Any, Any] = {}
         self.translations = gettext.NullTranslations()
 
+        short_description: str = ""
+        if self.__doc__:
+            short_description = inspect.cleandoc(self.__doc__)
         self.metadata = {
-            "name" : self.__class__.__name__,
-            "short_description" : self.__doc__,
-            "description" : self.description,
-            "group" : self.ui_group,
-            "url" : "",
-            "url_short" : "",
-            "cli" : "",
-            "cli_short" : "",
+            "name": self.__class__.__name__,
+            "short_description": short_description,
+            "description": self.description,
+            "group": self.ui_group,
+            "url": "",
+            "url_short": "",
+            "cli": "",
+            "cli_short": "",
+            "creation_date": datetime.datetime.now(),
+            "reproducible": False,  # If True output does not contain variable content like creation date.
         }
 
         # Dummy attribute for static analytic tools. Will be overwritten by `argparser` at runtime.
@@ -342,7 +375,7 @@ class Boxes:
             "--labels", action="store", type=boolarg, default=True,
             help="label the parts (where available)")
         defaultgroup.add_argument(
-            "--reference", action="store", type=float, default=100,
+            "--reference", action="store", type=float, default=100.0,
             help="print reference rectangle with given length (in mm)(zero to disable) [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#reference)")
         defaultgroup.add_argument(
             "--inner_corners", action="store", type=str, default="loop",
@@ -390,7 +423,7 @@ class Boxes:
             return
 
         self.bedBoltSettings = (3, 5.5, 2, 20, 15)  # d, d_nut, h_nut, l, l1
-        self.surface, self.ctx = self.formats.getSurface(self.format, self.output)
+        self.surface, self.ctx = self.formats.getSurface(self.format)
 
         if self.format == 'svg_Ponoko':
             self.ctx.set_line_width(0.01)
@@ -406,16 +439,16 @@ class Boxes:
             self.move(self.reference, 10, "up", before=True)
             self.ctx.rectangle(0, 0, self.reference, 10)
             if self.reference < 80:
-                self.text(f"{self.reference:.2f}mm, burn:{self.burn:.2f}mm", self.reference + 5, 5,
-                          fontsize=8, align="middle left", color=Color.ANNOTATIONS)
+                self.text(f"{self.reference:.1f}mm, burn:{self.burn:.2f}mm", self.reference + 5, 5,
+                          fontsize=6, align="middle left", color=Color.ANNOTATIONS)
             else:
-                self.text(f"{self.reference:.2f}mm, burn:{self.burn:.2f}mm", self.reference / 2.0, 5,
-                          fontsize=8, align="middle center", color=Color.ANNOTATIONS)
+                self.text(f"{self.reference:.1f}mm, burn:{self.burn:.2f}mm", self.reference / 2.0, 5,
+                          fontsize=6, align="middle center", color=Color.ANNOTATIONS)
             self.move(self.reference, 10, "up")
             if self.qr_code:
                 self.renderQrCode()
             self.ctx.stroke()
-            
+
     def renderQrCode(self):
         content = self.metadata['url_short'] or self.metadata["cli_short"]
         size = 1.5
@@ -463,19 +496,19 @@ class Boxes:
                 if default is None: default = "50*3"
                 self.argparser.add_argument(
                     "--sx", action="store", type=argparseSections,
-                    default=default,
+                    default=str(default),
                     help="""sections left to right in mm [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#section-parameters)""")
             elif arg == "sy":
                 if default is None: default = "50*3"
                 self.argparser.add_argument(
                     "--sy", action="store", type=argparseSections,
-                    default=default,
+                    default=str(default),
                     help="""sections back to front in mm [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#section-parameters)""")
             elif arg == "sh":
                 if default is None: default = "50*3"
                 self.argparser.add_argument(
                     "--sh", action="store", type=argparseSections,
-                    default=default,
+                    default=str(default),
                     help="""sections bottom to top in mm [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#section-parameters)""")
             elif arg == "h":
                 if default is None: default = 100.0
@@ -536,17 +569,14 @@ class Boxes:
         """
         if args is None:
             args = sys.argv[1:]
-        if len(args) > 1 and args[-1][0] != "-":
-            self.inkscapefile = args[-1]
-            del args[-1]
-        args = [a for a in args if not a.startswith('--tab=')]
 
-        def cliquote(s):
+        def cliQuote(s: str) -> str:
             s = s.replace('\r', '')
             s = s.replace('\n', "\\n")
             return quote(s)
 
-        self.metadata["cli"] = "boxes " + self.__class__.__name__ + " " + " ".join(cliquote(arg) for arg in args)
+        self.metadata["cli"] = "boxes " + self.__class__.__name__ + " " + " ".join(cliQuote(arg) for arg in args)
+        self.metadata["cli"] = self.metadata["cli"].strip()
 
         for key, value in vars(self.argparser.parse_args(args=args)).items():
             default = self.argparser.get_default(key)
@@ -557,15 +587,16 @@ class Boxes:
                     self.edgesettings[setting][key[len(setting)+1:]] = value
                     continue
             setattr(self, key, value)
-            if (value != default):
+            if value != default:
                 self.non_default_args[key] = value
 
         # Change file ending to format if not given explicitly
-        format = getattr(self, "format", "svg")
+        fileFormat = getattr(self, "format", "svg")
         if getattr(self, 'output', None) == 'box.svg':
-            self.output = 'box.' + format.split("_")[0]
+            self.output = 'box.' + fileFormat.split("_")[0]
 
-        self.metadata["cli_short"] = "boxes " + self.__class__.__name__ + " " + " ".join(cliquote(arg) for arg in args if (arg.split("=")[0][2:] in self.non_default_args))
+        self.metadata["cli_short"] = "boxes " + self.__class__.__name__ + " " + " ".join(cliQuote(arg) for arg in args if (arg.split("=")[0][2:] in self.non_default_args))
+        self.metadata["cli_short"] = self.metadata["cli_short"].strip()
 
     def addPart(self, part, name=None):
         """
@@ -586,6 +617,8 @@ class Boxes:
     def addParts(self, parts):
         for part in parts:
             self.addPart(part)
+
+    fingerHolesAt : Any
 
     def _buildObjects(self):
         """Add default edges and parts"""
@@ -749,15 +782,10 @@ class Boxes:
         self.surface.set_metadata(self.metadata)
 
         self.surface.flush()
-        self.surface.finish(self.inner_corners)
+        data = self.surface.finish(self.inner_corners)
 
-        self.formats.convert(self.output, self.format, self.metadata)
-        if self.inkscapefile:
-            try:
-                out = sys.stdout.buffer
-            except AttributeError:
-                out= sys.stdout
-            svgutil.svgMerge(self.output, self.inkscapefile, out)
+        data = self.formats.convert(data, self.format)
+        return data
 
     ############################################################
     ### Turtle graphics commands
@@ -1051,41 +1079,35 @@ class Boxes:
         self.corner(-90)
         self.edge(1.1 * self.thickness)
 
-    def _latchGrip(self, length):
+    def _latchGrip(self, length, extra_length=0.0):
         """
         :param length:
         """
         self.corner(90, self.thickness / 4.0)
-        self.grip(length / 2.0 - self.thickness / 2.0 - 0.2 * self.thickness, self.thickness / 2.0)
+        self.grip(length / 2.0 - self.thickness / 2.0 - 0.2 * self.thickness + extra_length, self.thickness / 2.0)
         self.corner(90, self.thickness / 4.0)
 
-    def latch(self, length, positive=True, reverse=False):
+    def latch(self, length, positive=True, reverse=False, extra_length=0.0):
         """Latch to fix a flex box door to the box
 
         :param length: length in mm
         :param positive:  (Default value = True) False: Door side; True: Box side
         :param reverse:  (Default value = False) True when running away from the latch
         """
+        t = self.thickness
         if positive:
+            poly = [0, -90, t, 90, length / 2.0, 90, t, -90, length / 2.]
             if reverse:
-                self.edge(length / 2.0)
-            self.corner(-90)
-            self.edge(self.thickness)
-            self.corner(90)
-            self.edge(length / 2.0)
-            self.corner(90)
-            self.edge(self.thickness)
-            self.corner(-90)
-            if not reverse:
-                self.edge(length / 2.0)
+                poly = list(reversed(poly))
+            self.polyline(*poly)
         else:
             if reverse:
-                self._latchGrip(length)
+                self._latchGrip(length, extra_length)
             else:
                 self.corner(90)
             self._latchHole(length)
             if not reverse:
-                self._latchGrip(length)
+                self._latchGrip(length, extra_length)
             else:
                 self.corner(90)
 
@@ -1094,7 +1116,7 @@ class Boxes:
 
         :param x: width in mm
         :param h: height in mm
-        :param hl: height if th grip hole
+        :param hl: height if the grip hole
         :param r:  (Default value = 30) radius of the corners
         """
         d = (x - hl - 2 * r) / 2.0
@@ -1161,19 +1183,34 @@ class Boxes:
         self.ctx.rotate(angle)
 
     def move(self, x, y, where, before=False, label=""):
-        """Intended to be used by parts
-        where can be combinations of "up" or "down", "left" or "right", "only",
-        "mirror" and "rotated"
-        when "only" is included the move is only done when before is True
-        "mirror" will flip the part along the y-axis
-        "rotated" draws the parts rotated 90 counter clockwise
-        The function returns whether actual drawing of the part
+        """
+        Intended to be used by parts to implement the move parameter.
+
+        The part needs to call this function once before drawing with
+        before=True (and skip drawing if it returns True) and once after the
+        drawing. The function returns whether actual drawing of the part
         should be omitted.
+
+        ``where`` can be a combination of the following values:
+
+        * "up" / "down"
+        * "left" / "right"
+        * "mirror"
+        * "rotated"
+        * "only"
+
+        "down" and "left" move before drawing, while "up" and "right" move
+        after drawing.
+
+        "mirror" will flip the part along the y-axis; "rotated" draws the
+        parts rotated 90 degrees counter clockwise; when "only" is included
+        the move is only done when ``before`` is True
 
         :param x: width of part
         :param y: height of part
         :param where: which direction to move
         :param before:  (Default value = False) called before or after part being drawn
+        :return: whether drawing the part should be skipped
         """
         if not where:
             where = ""
@@ -1237,8 +1274,8 @@ class Boxes:
         """
         Draw a round disc
 
-        :param x: position
-        :param y: position
+        :param x: x position
+        :param y: y position
         :param r: radius
         """
         r += self.burn
@@ -1257,8 +1294,8 @@ class Boxes:
         """
         Draw a hole in shape of an n-edged regular polygon
 
-        :param x: position
-        :param y: position
+        :param x: x position
+        :param y: y position
         :param r: radius
         :param n: number of edges
         :param a: rotation angle
@@ -1301,8 +1338,8 @@ class Boxes:
         """
         Draw a round hole
 
-        :param x: position
-        :param y: position
+        :param x: x position
+        :param y: y position
         :param r: radius
         """
 
@@ -1320,8 +1357,8 @@ class Boxes:
         """
         Draw a rectangular hole
 
-        :param x: position
-        :param y: position
+        :param x: x position
+        :param y: y position
         :param dx: width
         :param dy: height
         :param r:  (Default value = 0) radius of the corners
@@ -1343,8 +1380,8 @@ class Boxes:
         """
         Draw a hole for a shaft with flat edge - D shaped hole
 
-        :param x: center position
-        :param y: center position
+        :param x: center x position
+        :param y: center y position
         :param r: radius (overrides d)
         :param d: diameter
         :param w: width measured against flat side in mm
@@ -1375,8 +1412,8 @@ class Boxes:
         """
         Draw a hole for a shaft with two opposed flat edges - ( ) shaped hole
 
-        :param x: center position
-        :param y: center position
+        :param x: center x position
+        :param y: center y position
         :param r: radius (overrides d)
         :param d: diameter
         :param w: width measured against flat side in mm
@@ -1411,8 +1448,8 @@ class Boxes:
         """
         Draw a pear shaped mounting hole for sliding over a screw head. Total height = 1.5* d_shaft + d_head
 
-        :param x: position
-        :param y: position
+        :param x: x position
+        :param y: y position
         :param d_shaft: diameter of the screw shaft
         :param d_head: diameter of the screw head
         :param angle: rotation angle of the hole
@@ -1801,7 +1838,7 @@ class Boxes:
                     xw = (math.ceil((x_start - xs) / (2 * max_radius_x + hspace)) * (2 * max_radius_x + hspace)) + xs
 
                     # look up matching inner line
-                    while (inner_line_index < len(inner_line_split) and
+                    while (inner_line_index < len(inner_line_split.geoms) and
                            (inner_line_split.geoms[inner_line_index].bounds[2] <  xw
                             or not innerTestPoly.contains(inner_line_split.geoms[inner_line_index]))):
                         inner_line_index += 1
@@ -1809,14 +1846,14 @@ class Boxes:
                     # and process line
                     while not xw > x_end:
                         # are we in inner polygon already?
-                        if (len(inner_line_split) > inner_line_index and
+                        if (len(inner_line_split.geoms) > inner_line_index and
                             xw > inner_line_split.geoms[inner_line_index].bounds[0]):
                             # place inner, full size polygons
                             while xw < inner_line_split.geoms[inner_line_index].bounds[2]:
                                 self.regularPolygonHole(xw, y, r=max_radius, n=n, a=a)
                                 xw += (2 * max_radius_x + hspace)
                             # forward to next inner line
-                            while (inner_line_index < len(inner_line_split) and
+                            while (inner_line_index < len(inner_line_split.geoms) and
                                    (inner_line_split.geoms[inner_line_index].bounds[0] <  xw
                                     or not innerTestPoly.contains(inner_line_split.geoms[inner_line_index]))):
                                 inner_line_index += 1
@@ -2147,12 +2184,22 @@ class Boxes:
             (True, True, True, True, True),
         ][pieces][side]
 
-    def roundedPlate(self, x, y, r, edge="f", callback=None,
-                     holesMargin=None, holesSettings=None,
-                     bedBolts=None, bedBoltSettings=None,
-                     wallpieces=1,
-                     extend_corners=True,
-                     move=None):
+    def roundedPlate(
+        self,
+        x,
+        y,
+        r,
+        edge="f",
+        callback=None,
+        holesMargin=None,
+        holesSettings=None,
+        bedBolts=None,
+        bedBoltSettings=None,
+        wallpieces=1,
+        extend_corners=True,
+        move=None,
+        label=None,
+    ):
         """Plate with rounded corner fitting to .surroundingWall()
 
         For the callbacks the sides are counted depending on wallpieces
@@ -2169,6 +2216,7 @@ class Boxes:
         :param wallpieces: (Default value = 1) # of separate surrounding walls
         :param extend_corners: (Default value = True) have corners outset with the edges
         :param move:  (Default value = None)
+        :param label:  (Default value = None)
         """
         corner_holes = True
 
@@ -2233,7 +2281,7 @@ class Boxes:
             self.hexHolesPlate(x - 2 * holesMargin, y - 2 * holesMargin, r,
                                settings=holesSettings)
 
-        self.move(overallwidth, overallheight, move)
+        self.move(overallwidth, overallheight, move, label=label)
 
     def surroundingWallPiece(self, cbnr, x, y, r, pieces=1):
         """
@@ -2384,10 +2432,32 @@ class Boxes:
         """
         Rectangular wall for all kind of box like objects
 
+        The callback is called for each edge in counter-clockwise order with
+        the current position at the start of the edge. The position is
+        independent of the width of the edge (positive y move to the "inside"
+        of the wall, negative y move over the edge).
+
+        ignore_widths extends adjacent edges to cover for the width. The
+        diagram below shows where edges are extended for each number. Note
+        that for edges from two parts to still match this needs to be done
+        on both sides and both parts need to use same edge or at least an
+        edge with the same width.
+
+        ::
+
+             4--3
+            5    2
+            |    |
+            6    1
+             7--0
+
+        e.g. if four rectangularWalls use "s" edges on the bottom, the side
+        edges can be extended to the bottom with [1, 6].
+
         :param x: width
         :param y: height
         :param edges:  (Default value = "eeee") bottom, right, top, left
-        :param ignore_widths: list of edge_widths added to adjacent edge
+        :param ignore_widths:  (Default value = []) list of edge_widths added to adjacent edge
         :param holesMargin:  (Default value = None)
         :param holesSettings:  (Default value = None)
         :param bedBolts:  (Default value = None)
@@ -2874,9 +2944,12 @@ class Boxes:
             top_lengths = []
             top_edges = []
 
+            if angle == 0:
+                left = self.edges["d"]
+
+            leftsettings.setValues(self.thickness, angle=angle)
             self.moveTo(left.spacing() + self.spacing, 0)
             l = borders[i] - length_correction
-            leftsettings.setValues(self.thickness, angle=angle)
             angle = borders[i+1]
 
             while isinstance(angle, (tuple, list)):
@@ -2898,6 +2971,8 @@ class Boxes:
                 length_correction = t * math.tan(math.radians(-angle / 2))
             else:
                 length_correction = 0.0
+            if angle == 0:
+                right = self.edges["D"]
             l -= length_correction
 
             bottom(l)

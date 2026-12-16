@@ -25,7 +25,7 @@ and implement .render() that does the actual drawing.
 
 Generators are found in ``boxes/generators/``. They are included into
 the web UI and the CLI tool by the name of their class. So whenever
-you copy either an existing generator or the sceleton in
+you copy either an existing generator or the skeleton in
 ``boxes/generators/_template.py`` you need to change the name of the
 main class first.
 
@@ -75,7 +75,7 @@ Turtle graphics
 There are a few turtle graphics commands that do the actual
 drawing. Corners with an positive angle (going counter clockwise)
 close the part while negative angles (going clockwise) create protrusions.
-This is inversed for holes which need to be drawn clockwise.
+This is inverted for holes which need to be drawn clockwise.
 
 Getting this directions right is important to make the burn correction
 (aka kerf) work properly.

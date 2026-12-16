@@ -1,9 +1,11 @@
 from __future__ import annotations
+
 import math
 from typing import Any
 
 from boxes import Boxes, edges
-from .edges import Settings, BaseEdge
+
+from .edges import BaseEdge, Settings
 
 
 class _WallMountedBox(Boxes):
@@ -19,10 +21,11 @@ class _WallMountedBox(Boxes):
         self.addSettingsArgs(SlatWallSettings)
         self.addSettingsArgs(DinRailSettings)
         self.addSettingsArgs(FrenchCleatSettings)
+        self.addSettingsArgs(SkadisSettings)
         self.argparser.add_argument(
             "--walltype",  action="store", type=str, default="plain",
             choices=["plain", "plain reinforced", "slatwall", "dinrail",
-                     "french cleat"],
+                     "french cleat", "skadis"],
             help="Type of wall system to attach to")
 
     def generateWallEdges(self):
@@ -42,6 +45,10 @@ class _WallMountedBox(Boxes):
             s = FrenchCleatSettings(
                 self.thickness, True,
                 **self.edgesettings.get("FrenchCleat", {}))
+        elif self.walltype == "skadis":
+            s = SkadisSettings(
+                self.thickness, True,
+                **self.edgesettings.get("Skadis", {}))
 
         s.edgeObjects(self)
         self.wallHolesAt = self.edges["|"]
@@ -119,8 +126,8 @@ class WallHoles(WallEdge):
         """
         Draw holes for a matching WallJoinedEdge
 
-        :param x: position
-        :param y: position
+        :param x: x position
+        :param y: y position
         :param length: length of matching edge
         :param angle:  (Default value = 90)
         """
@@ -420,7 +427,7 @@ Values:
 
 * absolute_params
 
- * bottom : "stud" : "stud", "hook" or "none"
+ * bottom : "stud" : "stud" to brace against the wall, "hook" for attaching to a second cleat or "none" for just straight
  * depth : 18.0 : horizontal width of the hook in mm
  * angle : 45.0 : angle of the cut (0 for horizontal)
  * spacing : 200.0 : distance of the cleats in mm (for bottom hook)
@@ -443,3 +450,58 @@ Values:
     }
 
     base_class = FrenchCleatEdge
+
+#############################################################################
+####     Skadis
+#############################################################################
+
+class SkadisEdge(WallEdge):
+
+    def lengths(self, length):
+        if length < 11:
+            return [length]
+        if self.settings.style == "hooks":
+            return [0, 11] + ([29, 11] * int((length - 11) // 40)) + [(length -11) % 40]
+        elif self.settings.style == "hook+stud" and length > 40+15:
+            return [0, 11, 29, 10, length - 11 - 29 - 10]
+        else:
+            return [0, 11, length-11]
+
+    def _section(self, nr, length):
+        poly = [length]
+        r = 1
+        a = 10
+        ar = math.radians(a)
+        b = self.settings.board_thickness
+        h = 4.8
+        print(nr)
+        if nr == 0 or self.settings.style == "hooks":
+            poly = [0, -90, b+h-r, (90, r), 10-2*r, (90, r),
+                    h-r-5*math.tan(ar), 90-a,
+                    5/math.cos(ar), -90+a, b-r, (-90, r), length-r-5]
+        else:
+            poly = [0, -90, b, (90, 2), 10-4, (90, 2), b, -90, length-10]
+        if self._reversed:
+            poly = reversed(poly)
+        return self.polyline(*poly)
+
+    def margin(self):
+        return self.settings.board_thickness + 4.8
+
+class SkadisSettings(WallSettings):
+
+    """Settings for SkadisEdges
+Values:
+
+* absolute_params
+
+ * style : "hooks" : How to hook into the wall
+ * board_thickness : 5.1 : Thickness of the Skandis board
+"""
+
+    base_class = SkadisEdge
+
+    absolute_params = {
+        "style" : ("hooks", "hook+stud", "single"),
+        "board_thickness" : 5.1,
+        }

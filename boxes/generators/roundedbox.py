@@ -35,7 +35,7 @@ With lid:
         boxes.Boxes.__init__(self)
         self.addSettingsArgs(boxes.edges.FingerJointSettings)
         self.addSettingsArgs(boxes.edges.DoveTailSettings)
-        self.addSettingsArgs(boxes.edges.FlexSettings)            
+        self.addSettingsArgs(boxes.edges.FlexSettings)
         self.buildArgParser("x", "y", "outside", sh="100.0")
         self.argparser.add_argument(
             "--radius", action="store", type=float, default=15,
@@ -49,8 +49,8 @@ With lid:
             default="f",
             help="edge type for top and bottom edges")
         self.argparser.add_argument(
-            "--top",  action="store", type=str, default="none",
-            choices=["closed", "hole", "lid",],
+            "--top",  action="store", type=str, default="hole",
+            choices=["hole", "lid", "closed",],
             help="style of the top and lid")
 
     def hole(self):
@@ -64,8 +64,6 @@ With lid:
         if r > dr:
             r -= dr
         else:
-            x += dr - 2*r
-            y += dr - 2*r
             self.moveTo(dr-r, 0)
             r = 0
 
@@ -134,5 +132,3 @@ With lid:
 
         self.surroundingWall(x, y, r, h, pe, pe, pieces=self.wallpieces,
                              callback=self.cb)
-
-

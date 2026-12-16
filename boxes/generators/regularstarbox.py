@@ -30,12 +30,14 @@ class SlotEdge(edges.Edge):
         lo = (length-li-2*ls1)/2
 
         li = li - 2*ls2 # correct for overlap of wall
-        
+
         d = h/2
-        
+
         if li > 0:
             poly = [lo-1, (90, 1), d+t-1, -90, ls1+ls2, -90, d-t, (90, t)]
-        self.polyline(*(poly + [li-2*t] + list(reversed(poly))))
+            self.polyline(*(poly + [li-2*t] + list(reversed(poly))))
+        else:
+            raise ValueError("Box is too small and has too many corners to work properly")
 
     def startwidth(self) -> float:
         return self.settings.thickness

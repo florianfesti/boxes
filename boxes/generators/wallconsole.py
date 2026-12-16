@@ -15,13 +15,14 @@
 
 from boxes.walledges import _WallMountedBox
 
+
 class WallConsole(_WallMountedBox):
     """Outset and angled plate to mount stuff to"""
 
     def __init__(self) -> None:
         super().__init__()
 
-        self.buildArgParser(sx=100, h=100, outside=True)
+        self.buildArgParser(sx="100", h=100, outside=True)
 
         self.argparser.add_argument(
             "--top_depth",  action="store", type=float, default=50,
@@ -56,7 +57,7 @@ class WallConsole(_WallMountedBox):
         bd = self.bottom_depth
 
         self.front = (h**2 + (td-bd)**2)**0.5
-            
+
         self.rectangularWall(x, h, "eCec", callback=[self.backHoles],
                              move="up")
         self.rectangularWall(x, self.front, "eFeF",

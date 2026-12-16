@@ -1,8 +1,14 @@
+.. _contributing:
 Contributing to Boxes.py
 ========================
 
-You are thinking about contributing to Boxes.py? That's great!
-Boxes.py is designed to be re-used and extended.
+You are thinking about contributing to the Boxes.py project? This page
+is about the technical aspects of contributing to the project with
+code or improvements. If you'd rather donate some money have a look at
+:ref:`giveback`.
+
+Still here? That's great! Boxes.py is designed to be re-used and extended.
+
 
 This document gives you some guidelines how your contribution is most
 likely to impact the development and your changes are most likely to
@@ -54,6 +60,19 @@ If you want feed back on you code feel free to open a PR. State that
 this is work in progress in the PR message. It's OK if it does not
 follow the guidelines (yet).
 
+Check Code
+..........
+
+The `pre-commit <https://pre-commit.com/>`_ tool is used to verify the code style.
+When installed, it automatically checks and corrects the code before each commit.
+
+* Install *pre-commit*, e.g. :code:`pip install pre-commit`
+* Install githook :code:`pre-commit install`
+
+For manual check use :code:`pre-commit run --all-files`.
+
+To remove githook use :code:`pre-commit uninstall`.
+
 Writing new Generators
 ......................
 
@@ -66,6 +85,13 @@ Boxes.py. Here are some guidelines that make it easier to get them added:
 * Simple generators can end up as one single commit
 * For more complicated generators there can be multiple patches -
   each adding another feature
+* Add reference default SVG to *examples* folder
+
+Adding a new example
+....................
+
+* Generate example SVGs: :code:`boxes --examples`
+* Add to git: :code:`git add -f examples/*.svg`
 
 Adding new Dependencies
 .......................
@@ -73,13 +99,14 @@ Adding new Dependencies
 Adding new dependencies should be considered thoroughly. If a new
 dependency is added it needs to be added in all these places:
 
-* *documentation/src/install.rst*
+If it is a Python module it also needs to be added:
+
+* *requirements.txt* or *requirements_dev.txt*
+* *pyproject.toml*
+* *documentation/src/install.rst* (unless a Python module)
 * RST files in *documentation/src/install/*
 * *scripts/Dockerfile*
 
-If it is a Python module it also needs to be added:
-* *requirements.txt*
-* *setup.py*
 
 Improving the Documentation
 ---------------------------
@@ -103,15 +130,16 @@ Provide photos for generators
 
 Many generators still come without an example photo. If you are
 creating such an item consider donating a good picture. You can
-simply attach it to `ticket #140
-<https://github.com/florianfesti/boxes/issues/140>`_. If you want you can
+simply attach it to `ticket #628
+<https://github.com/florianfesti/boxes/issues/628>`_. If you want you can
 also create a proper pull request instead:
 
-* Make sure you have sh, convert (ImageMagick), sed and sha256sum installed
+* Make sure you have sh, ImageMagick (You will need to install legacy utilities for convert), sed and sha256sum installed
 * The picture needs to be an jpg file with the name of the generator
   (This is case sensitive. Use CamelCase.)
 * The picture should be 1200 pixels wide and square or not too far
   from square (3:4 is fine).
+* Minimize the file size by running it through `Tiny Png <https://tinypng.com/>`_
 * Place the file in *static/samples/*
 * Check if the picture shows up at the bottom of the settings page of
   the generator when running *scripts/boxesserver*
@@ -142,6 +170,17 @@ Running the Code
 ----------------------------
 
 To serve website, run :code:`scripts/boxesserver` script.
+
+You can set the BOXES_GENERATOR_PATH environment variable to add
+custom generators if you cannot easily copy them in the sources /
+system installation.
+
+Alternatively you can use Docker Compose to run the server locally.
+* Install Docker and Docker Compose
+* Run :code:`docker-compose up`
+* Open the web browser and go to http://localhost:4455
+This will start the server and enable hot reload so your changes will
+be visible immediately.
 
 Reporting bugs
 --------------

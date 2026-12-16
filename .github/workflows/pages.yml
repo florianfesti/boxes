@@ -21,11 +21,11 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: "pip" # caching pip dependencies
       - name: Install dependencies
         run: |
-          pip install -r requirements.txt
+          pip install .
       - name: Build documentation
         run: |
           cd ./documentation/src/
@@ -34,8 +34,9 @@ jobs:
           cp index.html ../build/
           cd ../build/ && ls && ls html/
           cp -r ../../static .
+          ln -s ../static html/static
           rm -rf doctrees
-          touch .nojekyll    
+          touch .nojekyll
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

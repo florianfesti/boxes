@@ -10,7 +10,7 @@ Contents:
 
 .. toctree::
    :maxdepth: 1
-	
+
    README
    faq
    install
@@ -18,6 +18,7 @@ Contents:
    CONTRIBUTING.rst
    apidoc
    generators
+   give_back
 
 Indices and tables
 ==================

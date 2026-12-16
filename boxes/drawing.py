@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import datetime
+import codecs
+import io
 import math
 from typing import Any
 from xml.etree import ElementTree as ET
@@ -43,8 +44,7 @@ class Surface:
     scale = 1.0
     invert_y = False
 
-    def __init__(self, fname) -> None:
-        self._fname = fname
+    def __init__(self) -> None:
         self.parts: list[Any] = []
         self._p = self.new_part("default")
         self.count = 0
@@ -426,16 +426,16 @@ class SVGSurface(Surface):
             parent.insert(0, t)
         return t
 
-    def _add_metadata(self, root):
+    def _add_metadata(self, root) -> None:
         md = self.metadata
+
+        title = "{group} - {name}".format(**md)
+        creation_date: str = md["creation_date"].strftime("%Y-%m-%d %H:%M:%S")
 
         # Add Inkscape style rdf meta data
         root.set("xmlns:dc", "http://purl.org/dc/elements/1.1/")
         root.set("xmlns:cc", "http://creativecommons.org/ns#")
-        root.set("xmlns:rdf","http://www.w3.org/1999/02/22-rdf-syntax-ns#")
-
-        title = "{group} - {name}".format(**md)
-        date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        root.set("xmlns:rdf", "http://www.w3.org/1999/02/22-rdf-syntax-ns#")
 
         m = self._addTag(root, "metadata", '\n', True)
         r = ET.SubElement(m, 'rdf:RDF')
@@ -443,7 +443,8 @@ class SVGSurface(Surface):
         w.text = '\n'
 
         self._addTag(w, 'dc:title', title)
-        self._addTag(w, 'dc:date', date)
+        if not md["reproducible"]:
+            self._addTag(w, 'dc:date', creation_date)
 
         if "url" in md and md["url"]:
             self._addTag(w, 'dc:source', md["url"])
@@ -454,7 +455,7 @@ class SVGSurface(Surface):
         desc = md["short_description"] or ""
         if "description" in md and md["description"]:
             desc += "\n\n" + md["description"]
-        desc += "\n\nCreated with Boxes.py (https://festi.info/boxes.py)\n"
+        desc += "\n\nCreated with Boxes.py (https://boxes.hackerspace-bamberg.de/)\n"
         desc += "Command line: %s\n" % md["cli"]
         desc += "Command line short: %s\n" % md["cli_short"]
         if md["url"]:
@@ -468,19 +469,12 @@ class SVGSurface(Surface):
         self._addTag(root, "title", md["name"], True)
 
         # Add XML comment
-        txt = """
-{name} - {short_description}
-""".format(**md)
+        txt = """\n{name} - {short_description}\n""".format(**md)
         if md["description"]:
-            txt += """
-
-{description}
-
-""".format(**md)
-        txt += """
-Created with Boxes.py (https://festi.info/boxes.py)
-Creation date: {date}
-""".format(date=date, **md)
+            txt += """\n\n{description}\n\n""".format(**md)
+        txt += """\nCreated with Boxes.py (https://boxes.hackerspace-bamberg.de/)\n"""
+        if not md["reproducible"]:
+            txt += f"""Creation date: {creation_date}\n"""
 
         txt += "Command line (remove spaces between dashes): %s\n" % md["cli_short"]
 
@@ -518,7 +512,7 @@ Creation date: {date}
         tree = ET.ElementTree(svg)
 
         self._add_metadata(svg)
-        
+
         for i, part in enumerate(self.parts):
             if not part.pathes:
                 continue
@@ -591,8 +585,10 @@ Creation date: {date}
                     t.tail = "\n  "
             t.tail = "\n"
         reorder_attributes(tree)
-        with open(self._fname, "wb") as f:
-            tree.write(f, encoding="utf-8", xml_declaration=True, method="xml")
+        f = io.BytesIO()
+        tree.write(f, encoding="utf-8", xml_declaration=True, method="xml")
+        f.seek(0)
+        return f
 
 class PSSurface(Surface):
 
@@ -613,15 +609,16 @@ class PSSurface(Surface):
         ('monospaced', True, True) : 'Courier-BoldOblique',
         }
 
-    def _metadata(self):
+    def _metadata(self) -> str:
         md = self.metadata
 
         desc = ""
         desc += "%%Title: Boxes.py - {group} - {name}\n".format(**md)
-        desc += f'%%CreationDate: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}\n'
+        if not md["reproducible"]:
+            desc += f'%%CreationDate: {md["creation_date"].strftime("%Y-%m-%d %H:%M:%S")}\n'
         desc += f'%%Keywords: boxes.py, laser, laser cutter\n'
         desc += f'%%Creator: {md.get("url") or md["cli"]}\n'
-        desc +=  "%%CreatedBy: Boxes.py (https://festi.info/boxes.py)\n"
+        desc += "%%CreatedBy: Boxes.py (https://boxes.hackerspace-bamberg.de/)\n"
         for line in (md["short_description"] or "").split("\n"):
             desc += "%% %s\n" % line
         desc += "%\n"
@@ -646,7 +643,8 @@ class PSSurface(Surface):
         w = extents.width
         h = extents.height
 
-        f = open(self._fname, "w", encoding="latin1", errors="replace")
+        data = io.BytesIO()
+        f = codecs.getwriter('utf-8')(data)
 
         f.write(f"""%!PS-Adobe-2.0 EPSF-2.0
 %%BoundingBox: 0 0 {w:.0f} {h:.0f}
@@ -746,7 +744,8 @@ showpage
 %%EOF
 """
         )
-        f.close()
+        data.seek(0)
+        return data
 
 class LBRN2Surface(Surface):
 
@@ -784,7 +783,7 @@ class LBRN2Surface(Surface):
 
         tree = ET.ElementTree(svg)
         if self.dbg: print ("8", num)
-        
+
         cs = ET.SubElement(svg, "CutSetting", Type="Cut")
         index    = ET.SubElement(cs, "index",    Value="3")         # green layer (ETCHING)
         name     = ET.SubElement(cs, "name",     Value="Etch")
@@ -824,7 +823,7 @@ class LBRN2Surface(Surface):
         index    = ET.SubElement(cs, "index",    Value="30")        # T1 layer (ANNOTATIONS)
         name     = ET.SubElement(cs, "name",     Value="T1")        # tool layer do not support names
         priority = ET.SubElement(cs, "priority", Value="7")         # is not cut at all
-                
+
         for i, part in enumerate(self.parts):
             if self.dbg: print ("7", num)
             if not part.pathes:
@@ -835,7 +834,7 @@ class LBRN2Surface(Surface):
             children = ET.SubElement(gp, "Children")
             children.text = "\n  "
             children.tail = "\n"
-            
+
             for j, path in enumerate(part.pathes):
                 myColor = self.lbrn2_colors[4*int(path.params["rgb"][0])+2*int(path.params["rgb"][1])+int(path.params["rgb"][2])]
 
@@ -853,7 +852,7 @@ class LBRN2Surface(Surface):
                         print ("6",num, c)
                         num += 1
                     num = 0
-                    
+
                 c = path.path[num]
                 C, x, y = c[0:3]
                 if self.dbg:
@@ -887,7 +886,7 @@ class LBRN2Surface(Surface):
                             if self.dbg: print ("next: ",num, c)
                             C, x, y = c[0:3]
                             if C == "M":
-                                if start and points_equal(start[1], start[2], x, y):
+                                if start and points_equal(start[1], start[2], x0, y0):
                                     pl.text = "LineClosed"
                                 start = c
                                 cnt = 1
@@ -912,7 +911,7 @@ class LBRN2Surface(Surface):
                                     print("unknown", c)
                             if done == False:
                                 x0, y0 = x, y
-                
+
                         if start and points_equal(start[1], start[2], x0, y0):
                                 if bspline == False:
                                     pl.text = "LineClosed"
@@ -942,7 +941,7 @@ class LBRN2Surface(Surface):
                             else:
                                 hor = '0'
                         ver = 1 # vertical is always bottom, text is shifted in box class
-                        
+
                         pos = text.find('%')
                         offs = 0
                         if pos >- 1:
@@ -992,14 +991,16 @@ class LBRN2Surface(Surface):
                         num += 1
 
         url = self.metadata["url"].replace("&render=1", "") # remove render argument to get web form again
-        
+
         pl = ET.SubElement(svg, "Notes", ShowOnLoad="1", Notes="File created by Boxes.py script, programmed by Florian Festi.\nLightburn output by Klaus Steinhammer.\n\nURL with settings:\n" + str(url))
         pl.text = ""
         pl.tail = "\n"
 
         if self.dbg: print ("5", num)
-        with open(self._fname, "wb") as f:
-            tree.write(f, encoding="utf-8", xml_declaration=True, method="xml")
+        f = io.BytesIO()
+        tree.write(f, encoding="utf-8", xml_declaration=True, method="xml")
+        f.seek(0)
+        return f
 
 from random import random
 

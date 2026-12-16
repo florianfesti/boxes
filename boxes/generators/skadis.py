@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (C) 2013-2016 Florian Festi
 #
 #   This program is free software: you can redistribute it and/or modify
@@ -16,10 +15,15 @@
 
 from boxes import *
 
+
 class SkadisBoard(Boxes):
     """Customizable Ikea like pegboard"""
 
-    ui_group = "Misc"
+    description = """Best cut from 5mm material to match the original. Use the included washers to mount. The board needs space towards the wall for hooks to go into.
+
+You can use boxes and holders from the "WallMounted" group with "skadis" as "walltype". Note that these generators do not have any support to pick the right width(s). Inner distance between slots are 35 + n * 40 mm. It is recommended to cut the acceessories from 4 mm material. Then 36 + n * 40 mm should be used for inner widths. Deselect "outside" where available to be able to deal with inner measurements."""
+
+    ui_group = "WallMounted"
 
     def __init__(self) -> None:
         Boxes.__init__(self)
@@ -38,7 +42,8 @@ class SkadisBoard(Boxes):
                 if (r+c) % 2 == 0:
                     continue
                 self.rectangularHole((c+1)*20 - 8, (r+1)*20, 5, 15, r=2.5)
-        
+
     def render(self):
         self.roundedPlate((self.columns+1) * 20, (self.rows+1)*20, edge="e", r=8,
-                          extend_corners=False, callback=[self.CB])
+                          extend_corners=False, callback=[self.CB], move="up")
+        self.partsMatrix(8, 4, "up", self.parts.disc, 15, 5)

@@ -15,6 +15,7 @@
 
 from boxes import *
 
+
 class CoinHolderSideEdge(edges.BaseEdge):
     char = "B"
     def __call__(self, length, **kw):
@@ -22,7 +23,6 @@ class CoinHolderSideEdge(edges.BaseEdge):
         a_l2 = self.settings.coin_plate * math.sin(self.settings.angle)
         a = math.degrees(self.settings.angle)
 
-        print(a, a_l, a_l2)
         self.corner(-a)
         # Draw the angled edge, but set the thickness to two temporarily
         #   as two pieces will go on top of another
@@ -111,4 +111,3 @@ class CoinDisplay(Boxes):
         self.rectangularWall(self.coin_plate, self.coin_plate, "efef", move="down", label="Coin Plate", callback=[self.coinCutout])
 
         self.rectangularWall(self.coin_plate, self.coin_showcase_h, "fFeF", move="down", label="CoinSide3")
-

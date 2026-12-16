@@ -76,52 +76,52 @@ msgstr "g波纹边缘可用作抛光区域"
 #. f edge description
 #: boxes/edges.py
 msgid "Finger Joint"
-msgstr "榫卯结构"
+msgstr "指接榫"
 
 #. f edge description
 #: boxes/edges.py
 msgid "f Finger Joint"
-msgstr "f指关节"
+msgstr "f指接榫"
 
 #. F edge description
 #: boxes/edges.py
 msgid "Finger Joint (opposing side)"
-msgstr "指关节（对侧）"
+msgstr "指接榫（对侧）"
 
 #. F edge description
 #: boxes/edges.py
 msgid "F Finger Joint (opposing side)"
-msgstr "普通卡榫"
+msgstr "普通指接榫"
 
 #. h edge description
 #: boxes/edges.py
 msgid "Edge (parallel Finger Joint Holes)"
-msgstr "边缘（平行指关节孔）"
+msgstr "边缘（平行指接榫孔）"
 
 #. h edge description
 #: boxes/edges.py
 msgid "h Edge (parallel Finger Joint Holes)"
-msgstr "插入式卡榫（无撑角）"
+msgstr "插入式指接榫（无撑角）"
 
 #. | edge description
 #: boxes/edges.py
 msgid "Edge (orthogonal Finger Joint Holes)"
-msgstr "边缘（正交指接孔）"
+msgstr "边缘（正交指接榫孔）"
 
 #. | edge description
 #: boxes/edges.py
 msgid "| Edge (orthogonal Finger Joint Holes)"
-msgstr "|边缘（正交指接孔）"
+msgstr "|边缘（正交指接榫孔）"
 
 #. s edge description
 #: boxes/edges.py
 msgid "Stackable (bottom, finger joint holes)"
-msgstr "可堆叠（底部、指接孔）"
+msgstr "可堆叠（底部、指接榫孔）"
 
 #. s edge description
 #: boxes/edges.py
 msgid "s Stackable (bottom, finger joint holes)"
-msgstr "插入式卡榫（有撑角）"
+msgstr "插入式指接榫（有撑角）"
 
 #. S edge description
 #: boxes/edges.py
@@ -356,22 +356,22 @@ msgstr "T手柄三角形"
 #. y edge description
 #: boxes/edges.py
 msgid "Handle for e.g. a drawer"
-msgstr "例如抽屉把手"
+msgstr "例如抽屉手柄"
 
 #. y edge description
 #: boxes/edges.py
 msgid "y Handle for e.g. a drawer"
-msgstr "y抽屉把手"
+msgstr "y抽屉手柄"
 
 #. Y edge description
 #: boxes/edges.py
 msgid "Handle with holes for parallel finger joint"
-msgstr "带有平行指关节孔的手柄"
+msgstr "带有平行指接榫孔的手柄"
 
 #. Y edge description
 #: boxes/edges.py
 msgid "Y Handle with holes for parallel finger joint"
-msgstr "Y带有平行指关节孔的手柄"
+msgstr "Y带有平行指接榫孔的手柄"
 
 #. j edge description
 #: boxes/edges.py
@@ -476,7 +476,7 @@ msgstr "柔性盒子"
 #. title of group FlexBox
 #: boxes/generators/__init__.py
 msgid "Boxes with flex"
-msgstr "带弹性的盒子"
+msgstr "带柔性的盒子"
 
 #. name of generator group
 #: boxes/generators/__init__.py
@@ -486,7 +486,7 @@ msgstr "托盘"
 #. title of group Tray
 #: boxes/generators/__init__.py
 msgid "Trays and Drawer Inserts"
-msgstr "纸盒和抽屉插入件"
+msgstr "托盘和抽屉内衬"
 
 #. name of generator group
 #: boxes/generators/__init__.py
@@ -547,7 +547,7 @@ msgstr "x"
 
 #. help for parameter x
 msgid "inner width in mm (unless outside selected)"
-msgstr "内宽(mm)(除非外部选择)"
+msgstr "内宽（mm）（除非选择外部）"
 
 #. parameter name
 msgid "y"
@@ -563,17 +563,17 @@ msgstr "高"
 
 #. help for parameter h
 msgid "inner height in mm (unless outside selected)"
-msgstr "内部高度单位mm（除非选择外部）"
+msgstr "内部高度（mm）（除非选择外部）"
 
 #. parameter name
 msgid "hi"
-msgstr "嗨"
+msgstr "内墙高度"
 
 #. help for parameter hi
 msgid ""
 "inner height of inner walls in mm (unless outside selected)(leave to zero for same "
 "as outer walls)"
-msgstr "内墙的内部高度，单位为mm（除非选择外部）（与外部墙相同，保留为零）"
+msgstr "内墙的内部高度（mm）（除非选择外部）（与外部墙相同，保留为零）"
 
 #. parameter name
 msgid "sx"
@@ -601,7 +601,7 @@ msgstr ""
 
 #. parameter name
 msgid "sh"
-msgstr ""
+msgstr "自下而上的分段"
 
 #. help for parameter sh
 msgid ""
@@ -854,7 +854,7 @@ msgstr ""
 "usermanual.html#burn)"
 
 msgid "Settings for Finger Joints"
-msgstr "榫卯结构的设置"
+msgstr "指接榫的设置"
 
 #. parameter name for FingerJoint
 msgid "style"
@@ -862,7 +862,7 @@ msgstr "样式"
 
 #. help for parameter style
 msgid "style of the fingers"
-msgstr "卡榫样式"
+msgstr "指接榫样式"
 
 #. possible choice for style
 msgid "rectangular"
@@ -870,7 +870,7 @@ msgstr "长方形"
 
 #. possible choice for style
 msgid "springs"
-msgstr "弹性"
+msgstr "柔性"
 
 #. possible choice for style
 msgid "barbs"
@@ -904,7 +904,7 @@ msgstr "边缘宽度"
 
 #. help for parameter edge_width
 msgid "space below holes of FingerHoleEdge (multiples of thickness)"
-msgstr "卡榫边缘距离(厚度倍数)仅当底边类型为插入式卡榫（有撑角）时有效"
+msgstr "指接榫边缘距离(厚度倍数)仅当底边类型为插入式指接榫（有撑角）时有效"
 
 #. parameter name for FingerJoint
 msgid "extra_length"
@@ -912,7 +912,7 @@ msgstr "额外长度"
 
 #. help for parameter extra_length
 msgid "extra material to grind away burn marks (multiples of thickness)"
-msgstr "额外的榫头长度（厚度的倍数）"
+msgstr "打磨烧痕的余量（厚度的倍数）"
 
 #. parameter name for FingerJoint
 msgid "finger"
@@ -1042,7 +1042,7 @@ msgstr "洞宽"
 
 #. help for parameter hole_width
 msgid "width of the \"finger hole\" in mm"
-msgstr "“指孔”的宽度，单位为毫米"
+msgstr "“指孔”的宽度（mm）"
 
 #. parameter name for SlideOnLid
 msgid "second_pin"
@@ -1100,7 +1100,7 @@ msgid "length of the hooks (multiples of thickness)"
 msgstr "钩子的长度（厚度的倍数）"
 
 msgid "Settings for Flex"
-msgstr "弹性设置"
+msgstr "柔性设置"
 
 #. parameter name for Flex
 msgid "stretch"
@@ -1155,7 +1155,7 @@ msgstr "长双圆形"
 
 #. possible choice for handle
 msgid "knob"
-msgstr "把手"
+msgstr "旋钮"
 
 #. help for parameter style
 msgid "type of lid to create"
@@ -1191,7 +1191,7 @@ msgstr "帽沿高度（如有）"
 
 #. help for parameter play
 msgid "play when sliding the lid on (if applicable)"
-msgstr "滑动盖子时播放（如果适用）"
+msgstr "滑盖的间隙（如适用）"
 
 #. name of box generator
 #: boxes/generators/abox.py
@@ -1216,7 +1216,7 @@ msgstr "无盖盒子设置"
 #. name of box generator
 #: boxes/generators/agricolainsert.py
 msgid "AgricolaInsert"
-msgstr ""
+msgstr "农场主游戏插页"
 
 #. description of AgricolaInsert
 #: boxes/generators/agricolainsert.py
@@ -1435,7 +1435,7 @@ msgstr "空气净化器 设置"
 #. help for parameter x
 #: boxes/generators/airpurifier.py
 msgid "inner width in mm"
-msgstr "内部宽度(mm)"
+msgstr "内部宽度（mm）"
 
 #. help for parameter y
 #: boxes/generators/airpurifier.py
@@ -1450,7 +1450,7 @@ msgstr "过滤器高度"
 #. help for parameter filter_height
 #: boxes/generators/airpurifier.py
 msgid "height of the filter along the flow direction (in mm)"
-msgstr "过滤器沿流动方向的高度（毫米）"
+msgstr "过滤器沿流动方向的高度（mm）"
 
 #. parameter name
 #: boxes/generators/airpurifier.py
@@ -1460,7 +1460,7 @@ msgstr "边缘"
 #. help for parameter rim
 #: boxes/generators/airpurifier.py
 msgid "rim around the filter holding it in place (in mm)"
-msgstr "过滤器周围的边缘将其固定到位（单位：毫米）"
+msgstr "过滤器周围的边缘将其固定到位（mm）"
 
 #. parameter name
 #: boxes/generators/airpurifier.py
@@ -1535,7 +1535,7 @@ msgstr "底部的风扇数量（-1表示最大数量）"
 #. parameter name
 #: boxes/generators/airpurifier.py
 msgid "screw_holes"
-msgstr "螺丝孔"
+msgstr "螺钉孔"
 
 #. help for parameter screw_holes
 #: boxes/generators/airpurifier.py
@@ -1734,7 +1734,7 @@ msgstr "键盘深度"
 #. name of box generator
 #: boxes/generators/atreus21.py
 msgid "Atreus21"
-msgstr ""
+msgstr "Atreus21分体键盘"
 
 #. description of Atreus21
 #: boxes/generators/atreus21.py
@@ -1752,17 +1752,17 @@ msgstr "热交换启用"
 #. help for parameter hotswap_enable
 #: boxes/generators/atreus21.py
 msgid "enlarge switches holes for hotswap pcb sockets"
-msgstr "扩大热插拔pcb插座的开关孔"
+msgstr "扩大热插拔PCB插座的开关孔"
 
 #. parameter name
 #: boxes/generators/atreus21.py
 msgid "pcb_mount_enable"
-msgstr "pcb安装启用"
+msgstr "PCB安装启用"
 
 #. help for parameter pcb_mount_enable
 #: boxes/generators/atreus21.py
 msgid "adds holes for pcb mount switches"
-msgstr "为pcb安装开关添加孔"
+msgstr "为PCB安装开关添加孔"
 
 #. parameter name
 #: boxes/generators/atreus21.py
@@ -1772,7 +1772,7 @@ msgstr "启用LED"
 #. help for parameter led_enable
 #: boxes/generators/atreus21.py
 msgid "adds pin holes under switches for leds"
-msgstr "在开关下为led添加针孔"
+msgstr "在开关下为LED添加针孔"
 
 #. parameter name
 #: boxes/generators/atreus21.py
@@ -1870,7 +1870,7 @@ msgstr "直径"
 #. help for parameter diameter
 #: boxes/generators/bayonetbox.py
 msgid "Diameter of the box in mm"
-msgstr "包装盒直径（毫米）"
+msgstr "包装盒直径（mm）"
 
 #. parameter name
 #: boxes/generators/bayonetbox.py
@@ -1960,7 +1960,7 @@ msgstr "悬挑占屋顶长度的比例"
 #. name of box generator
 #: boxes/generators/bookholder.py
 msgid "BookHolder"
-msgstr "书架"
+msgstr "书本展示架"
 
 #. description of BookHolder
 #: boxes/generators/bookholder.py
@@ -2094,7 +2094,7 @@ msgstr "酒瓶叠设置"
 #. help for parameter diameter
 #: boxes/generators/bottlestack.py
 msgid "diameter of the bottles in mm"
-msgstr "瓶子直径（毫米）"
+msgstr "瓶子直径（mm）"
 
 #. parameter name
 #: boxes/generators/bottlestack.py
@@ -2437,7 +2437,7 @@ msgstr "易拉罐直径"
 #. help for parameter canDiameter
 #: boxes/generators/can_storage.py
 msgid "outer diameter of the cans to be stored (in mm)"
-msgstr "待储存罐的外径（单位：毫米）"
+msgstr "待储存罐的外径（mm）"
 
 #. parameter name
 #: boxes/generators/can_storage.py
@@ -2447,7 +2447,7 @@ msgstr "易拉罐高度"
 #. help for parameter canHeight
 #: boxes/generators/can_storage.py
 msgid "height of the cans to be stored (in mm)"
-msgstr "待储存罐的高度（单位：毫米）"
+msgstr "待储存罐的高度（mm）"
 
 #. parameter name
 #: boxes/generators/can_storage.py
@@ -2475,7 +2475,7 @@ msgstr "孔洞填充设置"
 #. parameter name for fillHoles
 #: boxes/generators/can_storage.py
 msgid "bar_length"
-msgstr ""
+msgstr "横条长度"
 
 #. help for parameter bar_length
 #: boxes/generators/can_storage.py
@@ -2515,12 +2515,12 @@ msgstr "随机"
 #. possible choice for fill_pattern
 #: boxes/generators/can_storage.py
 msgid "hbar"
-msgstr ""
+msgstr "横条"
 
 #. possible choice for fill_pattern
 #: boxes/generators/can_storage.py
 msgid "vbar"
-msgstr ""
+msgstr "竖条"
 
 #. parameter name for fillHoles
 #: boxes/generators/can_storage.py
@@ -2600,7 +2600,7 @@ msgstr "空间到边界"
 #. help for parameter space_to_border
 #: boxes/generators/can_storage.py
 msgid "hole to border spacing (in mm)"
-msgstr "孔与边界间距（单位：mm）"
+msgstr "孔与边界间距（mm）"
 
 #. name of box generator
 #: boxes/generators/carbonfilter.py
@@ -2978,7 +2978,7 @@ msgstr "设置"
 #. parameter name
 #: boxes/generators/coffeecapsulesholder.py
 msgid "columns"
-msgstr ""
+msgstr "列数"
 
 #. help for parameter columns
 #: boxes/generators/coffeecapsulesholder.py
@@ -2988,7 +2988,7 @@ msgstr "胶囊的列数。"
 #. parameter name
 #: boxes/generators/coffeecapsulesholder.py
 msgid "rows"
-msgstr ""
+msgstr "行数"
 
 #. help for parameter rows
 #: boxes/generators/coffeecapsulesholder.py
@@ -3106,12 +3106,12 @@ msgstr "硬币展示柜 设置"
 #. parameter name
 #: boxes/generators/coindisplay.py
 msgid "coin_d"
-msgstr ""
+msgstr "硬币直径"
 
 #. help for parameter coin_d
 #: boxes/generators/coindisplay.py
 msgid "The diameter of the coin in mm"
-msgstr "硬币的直径（毫米）"
+msgstr "硬币的直径（mm）"
 
 #. parameter name
 #: boxes/generators/coindisplay.py
@@ -3126,7 +3126,7 @@ msgstr "硬币的大小"
 #. parameter name
 #: boxes/generators/coindisplay.py
 msgid "coin_showcase_h"
-msgstr ""
+msgstr "硬币展示片高度"
 
 #. help for parameter coin_showcase_h
 #: boxes/generators/coindisplay.py
@@ -3184,7 +3184,7 @@ msgstr "握把宽度"
 #. help for parameter gripwidth
 #: boxes/generators/typetray.py
 msgid "width of th grip hole in mm (zero for no hole)"
-msgstr "握把孔的宽度（mm)(无孔为零）"
+msgstr "握把孔的宽度（mm)）（无孔为零）"
 
 #. help for parameter handle
 #: boxes/generators/typetray.py
@@ -3318,17 +3318,17 @@ msgstr "安装边缘设置"
 #. parameter name for Mounting
 #: boxes/generators/typetray.py
 msgid "d_head"
-msgstr ""
+msgstr "螺钉头直径"
 
 #. help for parameter d_head
 #: boxes/generators/typetray.py
 msgid "head diameter of mounting screw (in mm)"
-msgstr "安装螺钉的头部直径（单位：毫米）"
+msgstr "安装螺钉的头部直径（mm）"
 
 #. parameter name for Mounting
 #: boxes/generators/typetray.py
 msgid "d_shaft"
-msgstr ""
+msgstr "螺钉轴直径"
 
 #. help for parameter d_shaft
 #: boxes/generators/typetray.py
@@ -3416,7 +3416,7 @@ msgstr "文本距离 x"
 #. help for parameter text_distance_x
 #: boxes/generators/typetray.py
 msgid "Distance in X from edge of tray in mm. Has no effect when text is centered."
-msgstr "距托盘边缘的距离（以毫米为单位）（以X为单位）。文本居中时不起作用。"
+msgstr "距托盘边缘的距离（mm，X方向）。文本居中时不起作用。"
 
 #. parameter name
 #: boxes/generators/typetray.py
@@ -3459,7 +3459,7 @@ msgstr "绝对深度"
 #. help for parameter absolute_depth
 #: boxes/generators/typetray.py
 msgid "depth of the hole in mm (in addition to the relative)"
-msgstr "孔的深度（除相对深度外），单位为毫米"
+msgstr "孔的深度（除相对深度外）（mm）"
 
 #. parameter name for FingerHoleEdge
 #: boxes/generators/typetray.py
@@ -3469,7 +3469,7 @@ msgstr "绝对宽度"
 #. help for parameter absolute_width
 #: boxes/generators/typetray.py
 msgid "width of the hole in mm (in addition to the relative)"
-msgstr "孔的宽度（除相对值外），单位为毫米"
+msgstr "孔的宽度（除相对值外）（mm）"
 
 #. help for parameter radius
 #: boxes/generators/typetray.py
@@ -3504,7 +3504,7 @@ msgstr "分隔盒子"
 #. description of CompartmentBox
 #: boxes/generators/compartmentbox.py
 msgid "Type tray variation with sliding lid"
-msgstr "带滑动盖的托盘类型变化"
+msgstr "带滑盖的托盘类型变化"
 
 #. long description of CompartmentBox in markdown
 #: boxes/generators/compartmentbox.py
@@ -3541,7 +3541,7 @@ msgstr "如何抓住盖子取下"
 #. possible choice for handle
 #: boxes/generators/compartmentbox.py
 msgid "lip"
-msgstr ""
+msgstr "唇边"
 
 #. possible choice for handle
 #: boxes/generators/compartmentbox.py
@@ -3566,27 +3566,27 @@ msgstr "孔宽占最大孔宽的百分比"
 #. parameter name
 #: boxes/generators/compartmentbox.py
 msgid "margin_t"
-msgstr ""
+msgstr "垂直边距"
 
 #. help for parameter margin_t
 #: boxes/generators/compartmentbox.py
 msgid "vertical margin for sliding lid (multiples of thickness)"
-msgstr "滑动盖的垂直边缘（厚度的倍数）"
+msgstr "滑盖的垂直边缘（厚度的倍数）"
 
 #. parameter name
 #: boxes/generators/compartmentbox.py
 msgid "margin_s"
-msgstr ""
+msgstr "侧边距"
 
 #. help for parameter margin_s
 #: boxes/generators/compartmentbox.py
 msgid "margin to add at both sides of sliding lid (multiples of thickness)"
-msgstr "滑动盖两侧要添加的边距（厚度的倍数）"
+msgstr "滑盖两侧要添加的边距（厚度的倍数）"
 
 #. parameter name
 #: boxes/generators/compartmentbox.py
 msgid "split_lip"
-msgstr ""
+msgstr "分体唇边"
 
 #. help for parameter split_lip
 #: boxes/generators/compartmentbox.py
@@ -3839,12 +3839,12 @@ msgstr "胶合面板"
 #. help for parameter glued_panel
 #: boxes/generators/console2.py
 msgid "the panel is glued and not held by finger joints"
-msgstr "面板是胶合的，不是用手指关节固定的"
+msgstr "面板是胶合的，不是用指接榫固定的"
 
 #. name of box generator
 #: boxes/generators/desksign.py
 msgid "Desksign"
-msgstr ""
+msgstr "桌面标牌"
 
 #. description of Desksign
 #: boxes/generators/desksign.py
@@ -3957,7 +3957,7 @@ msgstr "盖子高度"
 #. help for parameter lidheight
 #: boxes/generators/dicebox.py
 msgid "height of lid in mm"
-msgstr "盖子高度以mm为单位"
+msgstr "盖子高度（mm）"
 
 #. parameter name
 #: boxes/generators/dicebox.py
@@ -3967,7 +3967,7 @@ msgstr "六角孔角半径"
 #. help for parameter hex_hole_corner_radius
 #: boxes/generators/dicebox.py
 msgid "The corner radius of the hexagonal dice holes, in mm"
-msgstr "六角形骰子孔的角半径，单位为毫米"
+msgstr "六角形骰子孔的角半径（mm）"
 
 #. parameter name
 #: boxes/generators/dicebox.py
@@ -3977,30 +3977,30 @@ msgstr "磁铁直径"
 #. help for parameter magnet_diameter
 #: boxes/generators/dicebox.py
 msgid "The diameter of magnets for holding the box closed, in mm"
-msgstr "用于保持盒子闭合的磁铁直径，单位为毫米"
+msgstr "用于保持盒子闭合的磁铁直径（mm）"
 
 msgid "Settings for Chest Hinges"
-msgstr "箱子铰链设置"
+msgstr "盒子铰链设置"
 
 #. parameter name for ChestHinge
 #: boxes/generators/dicebox.py
 msgid "finger_joints_on_box"
-msgstr "盒子上的手指关节"
+msgstr "盒子上的指接榫"
 
 #. help for parameter finger_joints_on_box
 #: boxes/generators/dicebox.py
 msgid "whether to include finger joints on the edge with the box"
-msgstr "是否在盒子的边缘包括手指关节"
+msgstr "是否在盒子的边缘包括指接榫"
 
 #. parameter name for ChestHinge
 #: boxes/generators/dicebox.py
 msgid "finger_joints_on_lid"
-msgstr "盖子上的手指关节"
+msgstr "盖子上的指接榫"
 
 #. help for parameter finger_joints_on_lid
 #: boxes/generators/dicebox.py
 msgid "whether to include finger joints on the edge with the lid"
-msgstr "是否在盖子边缘包括手指关节"
+msgstr "是否在盖子边缘包括指接榫"
 
 #. parameter name for ChestHinge
 #: boxes/generators/dicebox.py
@@ -4085,7 +4085,7 @@ msgstr "导轨盒"
 #. description of DinRailBox
 #: boxes/generators/dinrailbox.py
 msgid "Box for DIN rail used in electrical junction boxes"
-msgstr ""
+msgstr "用于电气接线盒中DIN导轨的盒子"
 
 msgid "DinRailBox Settings"
 msgstr "设置"
@@ -4108,7 +4108,7 @@ msgstr "轨道偏移"
 #. help for parameter rail_offset
 #: boxes/generators/dinrailbox.py
 msgid "offset of the rail from the middle of the box (in mm)"
-msgstr "轨道与箱体中间的偏移量（单位：mm）"
+msgstr "轨道与箱体中间的偏移量（mm）"
 
 #. name of box generator
 #: boxes/generators/discrack.py
@@ -4131,7 +4131,7 @@ msgstr "圆盘直径"
 #. help for parameter disc_diameter
 #: boxes/generators/discrack.py
 msgid "Disc diameter in mm"
-msgstr "圆盘直径，单位mm"
+msgstr "圆盘直径（mm）"
 
 #. parameter name
 #: boxes/generators/discrack.py
@@ -4141,7 +4141,7 @@ msgstr "圆盘厚度"
 #. help for parameter disc_thickness
 #: boxes/generators/discrack.py
 msgid "Thickness of the discs in mm"
-msgstr "圆盘的厚度，单位mm"
+msgstr "圆盘的厚度（mm）"
 
 #. parameter name
 #: boxes/generators/discrack.py
@@ -4208,7 +4208,7 @@ msgstr "槽高度"
 #. help for parameter slotheight
 #: boxes/generators/dispenser.py
 msgid "height of the dispenser slot / items (in mm)"
-msgstr "分配器槽/物品的高度（单位：毫米）"
+msgstr "分配器槽/物品的高度（mm）"
 
 #. parameter name
 #: boxes/generators/dispenser.py
@@ -4228,7 +4228,7 @@ msgstr "底部高度"
 #. help for parameter bottomheight
 #: boxes/generators/dispenser.py
 msgid "height underneath the dispenser (in mm)"
-msgstr "分配器下方的高度（单位：毫米）"
+msgstr "分配器下方的高度（mm）"
 
 #. parameter name
 #: boxes/generators/dispenser.py
@@ -4256,7 +4256,7 @@ msgstr "显示设置"
 #. help for parameter radius
 #: boxes/generators/display.py
 msgid "radius of the corners in mm"
-msgstr "角的半径，以mm为单位"
+msgstr "角的半径（mm）"
 
 #. help for parameter angle
 #: boxes/generators/display.py
@@ -4286,7 +4286,7 @@ msgstr "悬垂"
 #. help for parameter overhang
 #: boxes/generators/displaycase.py
 msgid "overhang for joints in mm"
-msgstr "以mm为单位的解封悬垂"
+msgstr "解封悬垂（mm）"
 
 #. name of box generator
 #: boxes/generators/displayshelf.py
@@ -4485,7 +4485,7 @@ msgstr "生成槽的角度，单位为度。0°是垂直的。"
 #. help for parameter depth
 #: boxes/generators/dividertray.py
 msgid "depth of the slot in mm"
-msgstr "插槽入口半径（毫米）"
+msgstr "插槽入口半径（mm）"
 
 #. parameter name for Slot
 #: boxes/generators/dividertray.py
@@ -4495,7 +4495,7 @@ msgstr "额外的松弛"
 #. help for parameter extra_slack
 #: boxes/generators/dividertray.py
 msgid "extra slack (in addition to thickness and kerf) to help insert dividers in mm"
-msgstr "额外的松弛（除了厚度和切口），以帮助插入以毫米为单位的分隔器"
+msgstr "额外的松弛（除厚度和切口外），便于插入分隔器（mm）"
 
 #. help for parameter radius
 #: boxes/generators/dividertray.py
@@ -4521,7 +4521,7 @@ msgstr "分隔器设置"
 #. parameter name for Divider
 #: boxes/generators/dividertray.py
 msgid "bottom_margin"
-msgstr ""
+msgstr "底部余量"
 
 #. help for parameter bottom_margin
 #: boxes/generators/dividertray.py
@@ -4549,7 +4549,7 @@ msgstr "设置"
 #. help for parameter radius
 #: boxes/generators/doubleflexdoorbox.py
 msgid "Radius of the latch in mm"
-msgstr "闩锁的半径，单位mm"
+msgstr "闩锁的半径（mm）"
 
 #. parameter name
 #: boxes/generators/doubleflexdoorbox.py
@@ -4612,7 +4612,7 @@ msgstr "钻头架"
 #. description of DrillStand
 #: boxes/generators/drillstand.py
 msgid "Box for drills with each compartment of a different height"
-msgstr "用于钻机的箱子，每个隔间的高度不同"
+msgstr "用于钻机的盒子，每个隔间的高度不同"
 
 #. long description of DrillStand in markdown
 #: boxes/generators/drillstand.py
@@ -4688,7 +4688,7 @@ msgstr "电子盒设置"
 #. help for parameter triangle
 #: boxes/generators/electronicsbox.py
 msgid "Sides of the triangles holding the lid in mm"
-msgstr "固定盖子的三角形的边（单位mm）"
+msgstr "固定盖子的三角形的边（mm）"
 
 #. parameter name
 #: boxes/generators/electronicsbox.py
@@ -4698,7 +4698,7 @@ msgstr "d1"
 #. help for parameter d1
 #: boxes/generators/electronicsbox.py
 msgid "Diameter of the inner lid screw holes in mm"
-msgstr "内盖螺丝孔的直径，单位mm"
+msgstr "内盖螺钉孔的直径（mm）"
 
 #. parameter name
 #: boxes/generators/electronicsbox.py
@@ -4708,7 +4708,7 @@ msgstr "d2"
 #. help for parameter d2
 #: boxes/generators/electronicsbox.py
 msgid "Diameter of the lid screw holes in mm"
-msgstr "盖子螺钉孔的直径，单位mm"
+msgstr "盖子螺钉孔的直径（mm）"
 
 #. parameter name
 #: boxes/generators/electronicsbox.py
@@ -4738,7 +4738,7 @@ msgstr "孔边距"
 #. help for parameter holedist
 #: boxes/generators/electronicsbox.py
 msgid "Distance of the screw holes from the wall in mm"
-msgstr "螺孔与墙壁的距离，单位为mm"
+msgstr "螺孔与墙壁的距离（mm）"
 
 #. name of box generator
 #: boxes/generators/eurorackskiff.py
@@ -4756,12 +4756,12 @@ msgstr "欧式小艇设置"
 #. parameter name
 #: boxes/generators/eurorackskiff.py
 msgid "hp"
-msgstr ""
+msgstr "HP宽度"
 
 #. help for parameter hp
 #: boxes/generators/eurorackskiff.py
 msgid "Width of the case in HP"
-msgstr "箱子的宽度（HP）"
+msgstr "盒子的宽度（HP）"
 
 #. name of box generator
 #: boxes/generators/fanhole.py
@@ -4849,7 +4849,7 @@ msgstr "脂肪球分配器"
 #. description of FatBallDispenser
 #: boxes/generators/fatballdispenser.py
 msgid "Birdhouse for fat balls."
-msgstr ""
+msgstr "用于放置脂肪球的鸟屋。"
 
 #. long description of FatBallDispenser in markdown
 #: boxes/generators/fatballdispenser.py
@@ -4995,7 +4995,7 @@ msgstr "设置"
 #. parameter name
 #: boxes/generators/fatballdispenser.py
 msgid "sides"
-msgstr ""
+msgstr "边数"
 
 #. help for parameter sides
 #: boxes/generators/fatballdispenser.py
@@ -5040,7 +5040,7 @@ msgstr "阳台高度"
 #. help for parameter balcony_height
 #: boxes/generators/fatballdispenser.py
 msgid "The height of the balcony in mm. Set to 0 if no walls are needed."
-msgstr "阳台的高度，单位为毫米。如果不需要墙壁，请设置为0。"
+msgstr "阳台的高度（mm）。如果不需要墙壁，请设置为0。"
 
 #. parameter name
 #: boxes/generators/fatballdispenser.py
@@ -5092,7 +5092,7 @@ msgstr "铝框宽度"
 #. help for parameter spacer_width
 #: boxes/generators/fatballdispenser.py
 msgid "The width of the spacer (part of the locking mechanism) in mm."
-msgstr "垫片（锁定机构的一部分）的宽度，单位为毫米。"
+msgstr "垫片（锁定机构的一部分）的宽度（mm）。"
 
 #. parameter name
 #: boxes/generators/fatballdispenser.py
@@ -5121,7 +5121,7 @@ msgstr "屋顶高度"
 #. help for parameter roof_height
 #: boxes/generators/fatballdispenser.py
 msgid "The height of the roof in mm."
-msgstr "屋顶的高度，单位为毫米。"
+msgstr "屋顶的高度（mm）。"
 
 #. parameter name
 #: boxes/generators/fatballdispenser.py
@@ -5145,7 +5145,7 @@ msgstr "屋顶维护间隙"
 #. help for parameter roof_maintenance_clearance
 #: boxes/generators/fatballdispenser.py
 msgid "The distance from on bottom corner of the roof to the maintenance hole in mm."
-msgstr "屋顶底角到维护孔的距离，单位为毫米。"
+msgstr "屋顶底角到维护孔的距离（mm）。"
 
 #. parameter name
 #: boxes/generators/fatballdispenser.py
@@ -5293,7 +5293,7 @@ msgstr "柔性盒子2设置"
 #. help for parameter radius
 #: boxes/generators/flexbox2.py
 msgid "Radius of the corners in mm"
-msgstr "角的半径以mm为单位"
+msgstr "角的半径（mm）"
 
 #. name of box generator
 #: boxes/generators/flexbox3.py
@@ -5418,7 +5418,7 @@ msgstr "文件夹"
 #. description of Folder
 #: boxes/generators/folder.py
 msgid "Book cover with flex for the spine"
-msgstr "书脊有弹性的书皮"
+msgstr "书脊有柔性的书皮"
 
 msgid "Folder Settings"
 msgstr "文件夹设置"
@@ -5678,7 +5678,7 @@ msgstr "模数"
 #. help for parameter modulus
 #: boxes/generators/gear.py
 msgid "size of teeth (diameter / #teeth) in mm"
-msgstr "齿的大小（直径/齿数），单位：毫米"
+msgstr "齿的大小（直径/齿数）（mm）"
 
 #. parameter name
 #: boxes/generators/gear.py
@@ -5726,7 +5726,7 @@ msgstr "输出轴齿数"
 #. help for parameter modulus
 #: boxes/generators/gearbox.py
 msgid "modulus of the teeth in mm"
-msgstr "齿的模量，单位为毫米"
+msgstr "齿的模量（mm）"
 
 #. parameter name
 #: boxes/generators/gearbox.py
@@ -5751,7 +5751,7 @@ msgstr "齿轮减速的阶段数"
 #. name of box generator
 #: boxes/generators/gridfinitybase.py
 msgid "GridfinityBase"
-msgstr ""
+msgstr "Gridfinity底座"
 
 #. description of GridfinityBase
 #: boxes/generators/gridfinitybase.py
@@ -5776,7 +5776,7 @@ msgstr "设置"
 #. parameter name
 #: boxes/generators/gridfinitybase.py
 msgid "size_x"
-msgstr ""
+msgstr "X方向尺寸"
 
 #. help for parameter size_x
 #: boxes/generators/gridfinitybase.py
@@ -5786,7 +5786,7 @@ msgstr "底座在 X 方向的尺寸（0=自动）"
 #. parameter name
 #: boxes/generators/gridfinitybase.py
 msgid "size_y"
-msgstr ""
+msgstr "Y方向尺寸"
 
 #. help for parameter size_y
 #: boxes/generators/gridfinitybase.py
@@ -5832,7 +5832,7 @@ msgstr "子面板的边缘类型"
 #. possible choice for panel_edge
 #: boxes/generators/gridfinitybase.py
 msgid "D"
-msgstr ""
+msgstr "D"
 
 #. parameter name
 #: boxes/generators/gridfinitybase.py
@@ -5842,7 +5842,7 @@ msgstr "间距"
 #. help for parameter pitch
 #: boxes/generators/gridfinitybase.py
 msgid "The Gridfinity pitch, in mm.  Should always be 42."
-msgstr "Gridfinity间距（单位：mm）应始终为42。"
+msgstr "Gridfinity间距（mm）应始终为42。"
 
 #. parameter name
 #: boxes/generators/gridfinitybase.py
@@ -5963,14 +5963,14 @@ msgstr "网格托盘布局设置"
 #. help for parameter h
 #: boxes/generators/gridfinitytraylayout.py
 msgid "height in mm or add 'u' at the end for Gridfinity units"
-msgstr "高度单位为毫米，或在Gridfinity单位的末尾添加“u”"
+msgstr "高度（mm），或在Gridfinity单位的末尾添加“u”"
 
 #. help for parameter hi
 #: boxes/generators/gridfinitytraylayout.py
 msgid ""
 "inner height of inner walls in mm (leave to zero for same as outer walls with "
 "optional reduction for stacking)"
-msgstr "内壁的内部高度，单位为毫米（与外壁相同，保留为零，堆叠时可选择减少）"
+msgstr "内壁的内部高度（mm）（与外壁相同，保留为零，堆叠时可选择减少）"
 
 #. parameter name
 #: boxes/generators/gridfinitytraylayout.py
@@ -5995,7 +5995,7 @@ msgstr "Y方向上的网格数量"
 #. parameter name
 #: boxes/generators/gridfinitytraylayout.py
 msgid "countx"
-msgstr ""
+msgstr "X方向分段数"
 
 #. help for parameter countx
 #: boxes/generators/gridfinitytraylayout.py
@@ -6005,7 +6005,7 @@ msgstr "将x分割成许多网格部分。0表示与--nx相同"
 #. parameter name
 #: boxes/generators/gridfinitytraylayout.py
 msgid "county"
-msgstr ""
+msgstr "Y方向分段数"
 
 #. help for parameter county
 #: boxes/generators/gridfinitytraylayout.py
@@ -6015,7 +6015,7 @@ msgstr "将y分割成许多网格部分。0表示与--ny相同"
 #. help for parameter margin
 #: boxes/generators/gridfinitytraylayout.py
 msgid "Leave this much total margin on the outside, in mm"
-msgstr "在外侧留出这么多总余量，单位为毫米"
+msgstr "在外侧留出这么多总余量（mm）"
 
 #. parameter name
 #: boxes/generators/gridfinitytraylayout.py
@@ -6030,7 +6030,7 @@ msgstr "支持gridfinity兼容堆叠"
 #. parameter name
 #: boxes/generators/gridfinitytraylayout.py
 msgid "gen_pads"
-msgstr ""
+msgstr "底部垫块"
 
 #. help for parameter gen_pads
 #: boxes/generators/gridfinitytraylayout.py
@@ -6650,7 +6650,7 @@ msgstr "板材高度"
 #. help for parameter SheetHeight
 #: boxes/generators/kamishibai.py
 msgid "height of the sheets in mm"
-msgstr "打印纸张的八分之一（mm）"
+msgstr "纸张高度（mm）"
 
 #. parameter name
 #: boxes/generators/kamishibai.py
@@ -6712,7 +6712,7 @@ msgstr "手柄宽度"
 msgid ""
 "Width of the top handle in mm (Set to 0 for no handle) ; the SheetStackDepth should "
 "be at least 4 x thickness more"
-msgstr "顶部手柄的宽度，单位为毫米（无手柄时设置为0）；板材堆叠深度应至少增加4倍厚度"
+msgstr "顶部手柄的宽度（mm）（无手柄时设置为0）；板材堆叠深度应至少增加4倍厚度"
 
 #. parameter name
 #: boxes/generators/kamishibai.py
@@ -6722,7 +6722,7 @@ msgstr "手柄边距"
 #. help for parameter HandleMargin
 #: boxes/generators/kamishibai.py
 msgid "Margin for the top handle in mm (Set to 0 for no margin)"
-msgstr "顶部手柄的边距（单位为毫米）（设置为0表示无边距）"
+msgstr "顶部手柄的边距（mm）（设置为0表示无边距）"
 
 #. parameter name
 #: boxes/generators/kamishibai.py
@@ -6822,7 +6822,7 @@ msgid "Add front extra locks at the top and bottom"
 msgstr "在顶部和底部增加前锁"
 
 msgid "Kamishibai 3 pane cover hinge holes"
-msgstr ""
+msgstr "日式连环画剧三页封面铰链孔"
 
 #. parameter name
 #: boxes/generators/kamishibai.py
@@ -6864,7 +6864,7 @@ msgstr "铰链孔盖分离"
 msgid ""
 "separation of the cover holes from one another's center in mm (section parameter "
 "type) ; the first item is the distance from the border"
-msgstr "盖孔彼此中心的间距，单位为毫米（截面参数类型）；第一项是与边界的距离"
+msgstr "盖孔彼此中心的间距（mm）（截面参数类型）；第一项是与边界的距离"
 
 #. parameter name
 #: boxes/generators/kamishibai.py
@@ -6876,7 +6876,7 @@ msgstr "铰链孔盒分离"
 msgid ""
 "separation of the box holes from one another's center in mm (section parameter "
 "type) ; the first item is the distance from the border"
-msgstr "箱孔彼此中心的间距，单位为毫米（截面参数类型）；第一项是与边界的距离"
+msgstr "箱孔彼此中心的间距（mm）（截面参数类型）；第一项是与边界的距离"
 
 msgid "Screws parameters for attaching the pieces together"
 msgstr "将零件连接在一起的螺钉参数"
@@ -6919,7 +6919,7 @@ msgstr "门脚螺钉长度"
 #. help for parameter DoorFeetScrewLength
 #: boxes/generators/kamishibai.py
 msgid "Length of the door feet screws in mm (set to 0 for no screws)"
-msgstr "门脚螺钉的长度（单位：mm）（无螺钉时设置为0）"
+msgstr "门脚螺钉的长度（mm）（无螺钉时设置为0）"
 
 #. parameter name
 #: boxes/generators/kamishibai.py
@@ -6961,7 +6961,7 @@ msgstr "锁紧螺钉额外脚螺钉直径"
 msgid ""
 "Diameter of the screw holes for extra feet at the corners, in mm (set to 0 for no "
 "screws)"
-msgstr "拐角处额外支脚的螺孔直径，单位为毫米（无螺钉时设置为0）"
+msgstr "拐角处额外支脚的螺孔直径（mm）（无螺钉时设置为0）"
 
 #. parameter name
 #: boxes/generators/kamishibai.py
@@ -6973,7 +6973,7 @@ msgstr "锁紧螺钉与边框的额外距离"
 msgid ""
 "Distance from the border for the axis of the extra feet at the corners, in mm (set "
 "to 0 for no screws)"
-msgstr "与拐角处额外支脚轴线边界的距离，单位为毫米（无螺钉时设置为0）"
+msgstr "与拐角处额外支脚轴线边界的距离（mm）（无螺钉时设置为0）"
 
 #. name of box generator
 #: boxes/generators/keyholder.py
@@ -7347,7 +7347,7 @@ msgstr "Makita电源设置"
 #. parameter name
 #: boxes/generators/makitapowersupply.py
 msgid "banana_socket_diameter"
-msgstr "香蕉座安装孔直径"
+msgstr "香蕉插座孔径"
 
 #. help for parameter banana_socket_diameter
 #: boxes/generators/makitapowersupply.py
@@ -7377,7 +7377,7 @@ msgstr "二次电源输入方式"
 #. possible choice for secondary_power
 #: boxes/generators/makitapowersupply.py
 msgid "ibm-barrel"
-msgstr ""
+msgstr "IBM圆口电源"
 
 #. possible choice for secondary_power
 #: boxes/generators/makitapowersupply.py
@@ -7470,7 +7470,7 @@ msgstr "设置"
 #. parameter name
 #: boxes/generators/matrix.py
 msgid "led_width"
-msgstr "led宽度"
+msgstr "LED宽度"
 
 #. help for parameter led_width
 #: boxes/generators/matrix.py
@@ -7480,7 +7480,7 @@ msgstr "LED点阵中每一个灯珠的宽度"
 #. parameter name
 #: boxes/generators/matrix.py
 msgid "led_height"
-msgstr "led高度"
+msgstr "LED高度"
 
 #. help for parameter led_height
 #: boxes/generators/matrix.py
@@ -7489,23 +7489,23 @@ msgstr "LED点阵中每一个灯珠的高度"
 
 #. parameter name
 #: boxes/generators/matrix.py
-msgid "pysical_led_y"
-msgstr ""
+msgid "physical_led_x"
+msgstr "LED板宽度（X）"
 
-#. help for parameter pysical_led_y
+#. help for parameter physical_led_x
 #: boxes/generators/matrix.py
-msgid "Width of the LED matrix pcb in mm"
-msgstr "LED点阵pcb的宽度(mm)"
+msgid "Width (X) of the LED matrix PCB in mm"
+msgstr "LED点阵PCB的宽度（mm）"
 
 #. parameter name
 #: boxes/generators/matrix.py
-msgid "pysical_led_x"
-msgstr ""
+msgid "physical_led_y"
+msgstr "LED板高度（Y）"
 
-#. help for parameter pysical_led_x
+#. help for parameter physical_led_y
 #: boxes/generators/matrix.py
-msgid "Height of the LED matrix pcb in mm"
-msgstr "LED点阵pcb的高度(mm)"
+msgid "Height (Y) of the LED matrix PCB in mm"
+msgstr "LED点阵PCB的高度（mm）"
 
 #. parameter name
 #: boxes/generators/matrix.py
@@ -7517,7 +7517,7 @@ msgstr "点阵屏后框边框"
 msgid ""
 "Border of the back frame bo keep the pcb in blace but allow for air flow and cable "
 "management"
-msgstr ""
+msgstr "后框边缘，用于固定PCB，同时留出空气流通和线缆管理空间"
 
 #. parameter name
 #: boxes/generators/matrix.py
@@ -7532,7 +7532,7 @@ msgstr "前框架的偏移，以便连接有机玻璃"
 #. parameter name
 #: boxes/generators/matrix.py
 msgid "distance_between_leds"
-msgstr "led之间的距离"
+msgstr "LED之间的距离"
 
 #. help for parameter distance_between_leds
 #: boxes/generators/matrix.py
@@ -7549,12 +7549,12 @@ msgstr "矩阵高度"
 #. parameter name
 #: boxes/generators/matrix.py
 msgid "height_pcb"
-msgstr "pcb高度"
+msgstr "PCB高度"
 
 #. help for parameter height_pcb
 #: boxes/generators/matrix.py
 msgid "Height of the pcb including the highest non led components in mm"
-msgstr "pcb的高度，包括最高的非led组件，单位为毫米"
+msgstr "PCB的高度，包括最高的非LED组件（mm）"
 
 #. parameter name
 #: boxes/generators/matrix.py
@@ -7632,7 +7632,7 @@ msgstr "间隙x"
 #. help for parameter clearance_x
 #: boxes/generators/microrack.py
 msgid "clearance for the board in the box (x) in mm"
-msgstr "盒子中木板的间隙（x），单位mm"
+msgstr "盒子中木板的间隙（x）（mm）"
 
 #. parameter name
 #: boxes/generators/microrack.py
@@ -7642,7 +7642,7 @@ msgstr "间隙y"
 #. help for parameter clearance_y
 #: boxes/generators/microrack.py
 msgid "clearance for the board in the box (y) in mm"
-msgstr "盒子中木板的间隙（y），单位mm"
+msgstr "盒子中木板的间隙（y）（mm）"
 
 #. parameter name
 #: boxes/generators/microrack.py
@@ -7697,7 +7697,7 @@ msgstr "孔径"
 #. parameter name
 #: boxes/generators/microrack.py
 msgid "netusb_z"
-msgstr ""
+msgstr "网口/USB口高度"
 
 #. help for parameter netusb_z
 #: boxes/generators/microrack.py
@@ -7707,12 +7707,12 @@ msgstr "网口/usb口的高度（mm）"
 #. parameter name
 #: boxes/generators/microrack.py
 msgid "netusb_x"
-msgstr ""
+msgstr "网口/USB口宽度"
 
 #. help for parameter netusb_x
 #: boxes/generators/microrack.py
 msgid "width of the net/usb hole in mm"
-msgstr "网口/usb口的宽度（毫米）"
+msgstr "网口/usb口的宽度（mm）"
 
 #. parameter name
 #: boxes/generators/microrack.py
@@ -7770,7 +7770,7 @@ msgstr "设置"
 #. parameter name
 #: boxes/generators/nemapattern.py
 msgid "screwholes"
-msgstr "螺丝孔"
+msgstr "螺钉孔"
 
 #. help for parameter screwholes
 #: boxes/generators/nemapattern.py
@@ -7810,7 +7810,7 @@ msgstr "极简主义者"
 #. possible choice for BoxStyle
 #: boxes/generators/nightlightbox.py
 msgid "large face"
-msgstr ""
+msgstr "大面板"
 
 #. possible choice for BoxStyle
 #: boxes/generators/nightlightbox.py
@@ -7899,7 +7899,7 @@ msgstr "夜灯箱扩散板锁，防止意外接触电子设备"
 #. parameter name
 #: boxes/generators/nightlightbox.py
 msgid "DiffuserPlateTLockScrewDiameter"
-msgstr "扩散板T型锁螺丝直径"
+msgstr "扩散板T型锁螺钉直径"
 
 #. help for parameter DiffuserPlateTLockScrewDiameter
 #: boxes/generators/nightlightbox.py
@@ -7909,7 +7909,7 @@ msgstr "背景丙烯酸扩散板锁紧螺孔直径（mm）"
 #. parameter name
 #: boxes/generators/nightlightbox.py
 msgid "DiffuserPlateTLockScrewLength"
-msgstr "扩散板T型锁螺丝长度"
+msgstr "扩散板T型锁螺钉长度"
 
 #. help for parameter DiffuserPlateTLockScrewLength
 #: boxes/generators/nightlightbox.py
@@ -8282,7 +8282,7 @@ msgstr "油漆存放处设置"
 #. parameter name
 #: boxes/generators/paintbox.py
 msgid "canheight"
-msgstr "凸轮高度"
+msgstr "罐高"
 
 #. help for parameter canheight
 #: boxes/generators/paintbox.py
@@ -8392,7 +8392,7 @@ msgstr "设置"
 #. parameter name
 #: boxes/generators/paperbox.py
 msgid "design"
-msgstr ""
+msgstr "设计"
 
 #. help for parameter design
 #: boxes/generators/paperbox.py
@@ -8464,7 +8464,7 @@ msgstr "折叠外侧标记的长度"
 #. parameter name
 #: boxes/generators/paperbox.py
 msgid "tab_angle_rad"
-msgstr ""
+msgstr "粘合角（弧度）"
 
 #. help for parameter tab_angle_rad
 #: boxes/generators/paperbox.py
@@ -8550,7 +8550,7 @@ msgstr ""
 
 #. help for parameter angle
 #: boxes/generators/phoneholder.py
-msgid "angle at which the phone stands, in degrees. 0° is vertical."
+msgid "angle at which the phone stands, in degrees. 0° is vertical."
 msgstr "手机所处的角度，单位为度。0°是垂直的。"
 
 #. help for parameter bottom_margin
@@ -8571,7 +8571,7 @@ msgstr "固定手机的标签长度"
 #. parameter name
 #: boxes/generators/phoneholder.py
 msgid "bottom_support_spacing"
-msgstr ""
+msgstr "底部支撑间距"
 
 #. help for parameter bottom_support_spacing
 #: boxes/generators/phoneholder.py
@@ -8877,7 +8877,7 @@ msgstr "握把的长度。旋入式手柄的孔为零"
 #. parameter name
 #: boxes/generators/pizzashovel.py
 msgid "grip_height"
-msgstr "网格高度"
+msgstr "握把高度"
 
 #. help for parameter grip_height
 #: boxes/generators/pizzashovel.py
@@ -8894,7 +8894,7 @@ msgstr "顶部孔"
 msgid ""
 "Diameter of the screw holes in the bottom of the pusher - where the screws pass "
 "through"
-msgstr "推杆底部螺丝孔的直径——螺丝穿过的地方"
+msgstr "推杆底部螺钉孔的直径——螺钉穿过的地方"
 
 #. parameter name
 #: boxes/generators/pizzashovel.py
@@ -8905,7 +8905,7 @@ msgstr "底部孔"
 #: boxes/generators/pizzashovel.py
 msgid ""
 "Diameter of the screw holes in the bottom of the pusher - where the screws hold"
-msgstr "推杆底部螺丝孔的直径——螺丝固定处"
+msgstr "推杆底部螺钉孔的直径——螺钉固定处"
 
 #. parameter name
 #: boxes/generators/pizzashovel.py
@@ -8973,7 +8973,7 @@ msgstr "使副环具有给定增量到环形齿轮"
 #. help for parameter modulus
 #: boxes/generators/planetary.py
 msgid "modulus of the theeth in mm"
-msgstr "齿的模数，单位mm"
+msgstr "齿的模数（mm）"
 
 #. name of box generator
 #: boxes/generators/planetary2.py
@@ -9079,7 +9079,7 @@ msgstr "XL"
 #. parameter name
 #: boxes/generators/planetary2.py
 msgid "screw1"
-msgstr "螺丝1"
+msgstr "螺钉1"
 
 #. help for parameter screw1
 #: boxes/generators/planetary2.py
@@ -9089,7 +9089,7 @@ msgstr "螺孔下部直径"
 #. parameter name
 #: boxes/generators/planetary2.py
 msgid "screw2"
-msgstr "螺丝2"
+msgstr "螺钉2"
 
 #. help for parameter screw2
 #: boxes/generators/planetary2.py
@@ -9180,32 +9180,32 @@ msgstr "钩住物的直径"
 #. parameter name
 #: boxes/generators/polehook.py
 msgid "screw"
-msgstr "螺丝钉"
+msgstr "螺钉"
 
 #. help for parameter screw
 #: boxes/generators/polehook.py
 msgid "diameter of the screw in mm"
-msgstr "螺丝直径，mm"
+msgstr "螺钉直径（mm）"
 
 #. parameter name
 #: boxes/generators/polehook.py
 msgid "screwhead"
-msgstr "螺丝头"
+msgstr "螺钉头"
 
 #. help for parameter screwhead
 #: boxes/generators/polehook.py
 msgid "with of the screw head in mm"
-msgstr "螺丝头（mm）"
+msgstr "螺钉头（mm）"
 
 #. parameter name
 #: boxes/generators/polehook.py
 msgid "screwheadheight"
-msgstr "螺丝头高度"
+msgstr "螺钉头高度"
 
 #. help for parameter screwheadheight
 #: boxes/generators/polehook.py
 msgid "height of the screw head in mm"
-msgstr "螺丝头高度（mm）"
+msgstr "螺钉头高度（mm）"
 
 #. parameter name
 #: boxes/generators/polehook.py
@@ -9263,7 +9263,7 @@ msgstr "19寸机柜盒"
 #. description of Rack19Box
 #: boxes/generators/rack19box.py
 msgid "Closed box with screw on top for mounting in a 19\" rack."
-msgstr "顶部带有螺丝的封闭盒，用于安装在19“机架中。"
+msgstr "顶部带有螺钉的封闭盒，用于安装在19“机架中。"
 
 msgid "Rack19Box Settings"
 msgstr "设置"
@@ -9794,7 +9794,7 @@ msgstr "设置"
 #. help for parameter width
 #: boxes/generators/rollholder.py
 msgid "length of the axle in mm"
-msgstr "轴的长度，单位为毫米"
+msgstr "轴的长度（mm）"
 
 #. help for parameter diameter
 #: boxes/generators/rollholder.py
@@ -9867,7 +9867,7 @@ msgstr "刀片厚度"
 #. help for parameter knifethickness
 #: boxes/generators/rotary.py
 msgid "thickness of the knives in mm. Use 0 for use with honey comb table."
-msgstr "刀具的厚度，单位为毫米。使用0表示与蜂巢桌一起使用。"
+msgstr "刀具的厚度（mm）。使用0表示与蜂巢桌一起使用。"
 
 #. parameter name
 #: boxes/generators/rotary.py
@@ -10047,7 +10047,7 @@ msgstr "数字"
 #. help for parameter digit
 #: boxes/generators/sevensegment.py
 msgid "height of the digit (without walls) in mm"
-msgstr "数字高度（无墙），单位为毫米"
+msgstr "数字高度（无墙）（mm）"
 
 #. help for parameter h
 #: boxes/generators/sevensegment.py
@@ -10090,12 +10090,12 @@ msgstr "七段数码管时钟设置"
 #. help for parameter height
 #: boxes/generators/sevensegmentclock.py
 msgid "height of the front panel (with walls if outside is selected) in mm"
-msgstr "前面板的高度（如果选择外部，则带墙），单位为毫米"
+msgstr "前面板的高度（如果选择外部，则带墙）（mm）"
 
 #. help for parameter h
 #: boxes/generators/sevensegmentclock.py
 msgid "depth (with walls if outside is selected) in mm"
-msgstr "深度（如果选择外部，则带墙），单位为毫米"
+msgstr "深度（如果选择外部，则带墙）（mm）"
 
 #. name of box generator
 #: boxes/generators/shadowbox.py
@@ -10311,7 +10311,7 @@ msgstr "侧门外壳"
 msgid ""
 "Box with service hatches on either one or both of the sides that are locked with "
 "latches"
-msgstr "箱子的一侧或两侧都有检修口，并用闩锁锁住"
+msgstr "盒子的一侧或两侧都有检修口，并用闩锁锁住"
 
 #. long description of SideDoorHousing in markdown
 #: boxes/generators/sidedoorhousing.py
@@ -10451,7 +10451,7 @@ msgstr "铰链内圈的半径"
 #. parameter name
 #: boxes/generators/sidehingebox.py
 msgid "cherrymx_latches"
-msgstr ""
+msgstr "Cherry MX锁扣"
 
 #. help for parameter cherrymx_latches
 #: boxes/generators/sidehingebox.py
@@ -10606,7 +10606,7 @@ msgstr "滑盖盒子"
 #. description of SlidingLidBox
 #: boxes/generators/slidinglidbox.py
 msgid "Box with rails for a sliding lid"
-msgstr "带有滑动盖导轨的盒子"
+msgstr "带有滑盖导轨的盒子"
 
 #. long description of SlidingLidBox in markdown
 #: boxes/generators/slidinglidbox.py
@@ -10634,7 +10634,7 @@ msgstr ""
 "\n"
 
 msgid "SlidingLidBox Settings"
-msgstr "滑动盖框设置"
+msgstr "滑盖框设置"
 
 #. parameter name
 #: boxes/generators/slidinglidbox.py
@@ -10684,7 +10684,7 @@ msgstr "小部件托盘"
 #. description of SmallPartsTray
 #: boxes/generators/smallpartstray.py
 msgid "Tray with slants to easier get out game tokens or screws"
-msgstr "带有斜面的托盘，便于取出游戏代币或螺丝"
+msgstr "带有斜面的托盘，便于取出游戏代币或螺钉"
 
 msgid "SmallPartsTray Settings"
 msgstr "设置"
@@ -10885,7 +10885,7 @@ msgstr "杆直径"
 #. help for parameter polediameter
 #: boxes/generators/stachel.py
 msgid "diameter if the pin in mm"
-msgstr "引脚直径，单位mm"
+msgstr "引脚直径（mm）"
 
 #. parameter name
 #: boxes/generators/stachel.py
@@ -10988,7 +10988,7 @@ msgstr "固定孔边缘"
 #. help for parameter retainer_hole_edge
 #: boxes/generators/storageshelf.py
 msgid "use finger hole edge for retainer walls"
-msgstr "使用卡榫孔边缘固定墙"
+msgstr "使用指接榫孔边缘固定墙"
 
 #. name of box generator
 #: boxes/generators/tetris.py
@@ -11199,7 +11199,7 @@ msgstr "筛孔直径"
 #. parameter name
 #: boxes/generators/trianglelamp.py
 msgid "screwholesize"
-msgstr "螺丝孔尺寸"
+msgstr "螺钉孔尺寸"
 
 #. help for parameter screwholesize
 #: boxes/generators/trianglelamp.py
@@ -11368,7 +11368,7 @@ msgstr "用于垂直边缘的连接"
 #. possible choice for vertical_edges
 #: boxes/generators/universalbox.py
 msgid "finger joints"
-msgstr "榫卯结构"
+msgstr "指接榫"
 
 #. possible choice for vertical_edges
 #: boxes/generators/universalbox.py
@@ -11436,7 +11436,7 @@ msgstr "长端宽度"
 #. help for parameter height
 #: boxes/generators/wallcaliperholder.py
 msgid "height of the body"
-msgstr "身体的高度"
+msgstr "主体高度"
 
 msgid "Settings for plain WallEdges"
 msgstr "普通墙边缘的设置"
@@ -11510,7 +11510,7 @@ msgid "space surrounding connectors (multiples of thickness)"
 msgstr "连接器周围的空间（厚度的倍数）"
 
 msgid "Settings for DinRailEdges"
-msgstr ""
+msgstr "导轨边缘设置"
 
 #. help for parameter bottom
 #: boxes/generators/wallcaliperholder.py
@@ -11823,12 +11823,12 @@ msgstr "针长度"
 #. help for parameter pinlength
 #: boxes/generators/wallpinrow.py
 msgid "length of pins (in mm)"
-msgstr "引脚长度（毫米）"
+msgstr "引脚长度（mm）"
 
 #. help for parameter pinwidth
 #: boxes/generators/wallpinrow.py
 msgid "width of pins (in mm)"
-msgstr "引脚宽度（毫米）"
+msgstr "引脚宽度（mm）"
 
 #. parameter name
 #: boxes/generators/wallpinrow.py
@@ -11838,7 +11838,7 @@ msgstr "引脚间距"
 #. help for parameter pinspacing
 #: boxes/generators/wallpinrow.py
 msgid "space from middle to middle of pins (in mm)"
-msgstr "引脚中间到中间的间距（单位：mm）"
+msgstr "引脚中间到中间的间距（mm）"
 
 #. parameter name
 #: boxes/generators/wallpinrow.py
@@ -11848,7 +11848,7 @@ msgstr "针脚间距增量"
 #. help for parameter pinspacing_increment
 #: boxes/generators/wallpinrow.py
 msgid "increase spacing from left to right (in mm)"
-msgstr "从左到右增加间距（单位：mm）"
+msgstr "从左到右增加间距（mm）"
 
 #. help for parameter angle
 #: boxes/generators/wallpinrow.py
@@ -11863,7 +11863,7 @@ msgstr "墙上的钩子数量"
 #. help for parameter h
 #: boxes/generators/wallpinrow.py
 msgid "height of the front plate (in mm) - needs to be at least 7 time the thickness"
-msgstr "前板的高度（单位：毫米）-需要至少是厚度的7倍"
+msgstr "前板的高度（mm）-需要至少是厚度的7倍"
 
 #. name of box generator
 #: boxes/generators/wallplaneholder.py
@@ -11911,7 +11911,7 @@ msgstr "墙钳支架"
 #. description of WallPliersHolder
 #: boxes/generators/wallpliersholder.py
 msgid "Bar to hang pliers on"
-msgstr "酒吧挂钳子"
+msgstr "挂钳子的横杆"
 
 msgid "WallPliersHolder Settings"
 msgstr "设置"
@@ -12113,7 +12113,7 @@ msgstr "台阶"
 #. description of WallStairs
 #: boxes/generators/wallstairs.py
 msgid "Platforms in different heights e.g. for screw drivers"
-msgstr "不同高度的平台，例如螺丝刀平台"
+msgstr "不同高度的平台，例如螺钉刀平台"
 
 #. long description of WallStairs in markdown
 #: boxes/generators/wallstairs.py
@@ -12141,7 +12141,7 @@ msgstr "支架高度"
 #. help for parameter braceheight
 #: boxes/generators/wallstairs.py
 msgid "height of the brace at the bottom back (in mm). Zero for none"
-msgstr "背部底部支撑的高度（单位：毫米）。零换无"
+msgstr "背部底部支撑的高度（mm）。0表示无"
 
 #. name of box generator
 #: boxes/generators/walltypetray.py
@@ -12182,7 +12182,7 @@ msgstr "侧面深度（mm）"
 #. help for parameter number
 #: boxes/generators/wallwrenchholder.py
 msgid "number of wrenches (in mm)"
-msgstr "扳手数量（单位：毫米）"
+msgstr "扳手数量（mm）"
 
 #. parameter name
 #: boxes/generators/wallwrenchholder.py
@@ -12232,7 +12232,7 @@ msgstr "额外距离"
 #. help for parameter extra_distance
 #: boxes/generators/wallwrenchholder.py
 msgid "additional distance between wrenches (in mm)"
-msgstr "扳手之间的额外距离（单位：毫米）"
+msgstr "扳手之间的额外距离（mm）"
 
 #. name of box generator
 #: boxes/generators/wavyknob.py
@@ -12414,7 +12414,7 @@ msgstr "源代码"
 
 #: scripts/boxesserver:482
 msgid "Legal"
-msgstr ""
+msgstr "法律声明"
 
 #: scripts/boxesserver:483
 msgid "Give Back"

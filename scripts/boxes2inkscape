@@ -15,14 +15,14 @@
 #   along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import argparse
-import os.path
 import sys
+from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
 try:
     import boxes.generators
 except ImportError:
-    sys.path.append(os.path.dirname(__file__) + "/..")
+    sys.path.append(str(Path(__file__).resolve().parent.parent))
     import boxes.generators
 
 
@@ -92,10 +92,8 @@ class Boxes2INX:
                 continue
             prefix = getattr(group, "prefix", None)
             title = group.title
-            if title.startswith("Settings for "):
-                title = title[len("Settings for "):]
-            if title.endswith(" Settings"):
-                title = title[:-len(" Settings")]
+            title = title.removeprefix("Settings for ")
+            title = title.removesuffix(" Settings")
 
             pageParams = []
             for a in group._group_actions:
@@ -118,9 +116,10 @@ class Boxes2INX:
     <object-type>all</object-type>
     <effects-menu>
         <submenu name="Boxes.py">
-            <submenu name="{self.groups_by_name[box.ui_group].title}"/>
+            <submenu name="{self.groups_by_name.get(box.ui_group, self.groups_by_name["Misc"]).title}"/>
         </submenu>
     </effects-menu>
+    <icon>{name}-thumb.svg</icon>
 </effect>
 <script>
     <command location="inx" interpreter="python">boxes_proxy.py</command>
@@ -129,7 +128,8 @@ class Boxes2INX:
         return b''.join(s.encode("utf-8") for s in result)
 
     def writeINX(self, name, box, path):
-        with open(os.path.join(path, "boxes.py." + name + '.inx'), "wb") as f:
+        file_inx = Path(path) / f"boxes.py.{name}.inx"
+        with file_inx.open("wb") as f:
             f.write(self.generator2inx(name, box))
 
     def writeAllINX(self, path):

@@ -29,16 +29,20 @@ from contextlib import contextmanager
 from functools import wraps
 from shlex import quote
 from typing import Any
+from collections.abc import Callable
 from xml.sax.saxutils import quoteattr
 
 import qrcode
+
+from boxes.drawing import Context
 from shapely.geometry import *
 from shapely.ops import split
 
 from boxes import edges, formats, gears, parts, pulley
-from boxes.Color import *
+from boxes.Color import Color, RGB
 from boxes.qrcode_factory import BoxesQrCodeFactory
 from boxes.vectors import kerf
+from boxes.drawing import Context
 
 ### Helpers
 
@@ -207,6 +211,33 @@ def argparseSections(s):
 
     return result
 
+def argparseInts(s):
+    """
+    Parse sections parameter
+
+    :param s: string to parse
+    """
+
+    result = []
+
+    s = re.split(r"\s|:", s)
+
+    try:
+        for part in s:
+            m = re.match(r"^(\d+\*(\d+))$", part)
+            if m:
+                n = int(m.group(1))
+                result.extend([int(m.group(1))] * n)
+                continue
+            result.append(int(part))
+    except ValueError:
+        raise argparse.ArgumentTypeError("Don't understand list of ints")
+
+    if not result:
+        result.append(0)
+
+    return result
+
 class ArgparseEdgeType:
     """argparse type to select from a set of edge types"""
 
@@ -227,14 +258,12 @@ class ArgparseEdgeType:
 
     def html(self, name, default, translate):
         options = "\n".join(
-            """<option value="%s"%s>%s</option>""" %
-             (e, ' selected="selected"' if e == default else "",
+            """<option value="{}"{}>{}</option>""".format(e, ' selected="selected"' if e == default else "",
               translate("{} {}".format(e, self.names.get(e, "")))) for e in self.edges)
         return """<select name="{}" id="{}" aria-labeledby="{} {}" size="1">\n{}</select>\n""".format(name,  name, name+"_id", name+"_description", options)
 
     def inx(self, name, viewname, arg):
-        return ('        <param name="%s" type="optiongroup" appearance="combo" gui-text="%s" gui-description=%s>\n' %
-                (name, viewname, quoteattr(arg.help or "")) +
+        return ('        <param name="{}" type="optiongroup" appearance="combo" gui-text="{}" gui-description={}>\n'.format(name, viewname, quoteattr(arg.help or "")) +
                 ''.join('            <option value="{}">{} {}</option>\n'.format(
                     e, e, self.names.get(e, ""))
                          for e in self.edges) +
@@ -249,9 +278,8 @@ class BoolArg:
     def html(self, name, default, _):
         if isinstance(default, (str)):
             default = self(default)
-        return """<input name="%s" type="hidden" value="0">
-<input name="%s" id="%s" aria-labeledby="%s %s" type="checkbox" value="1"%s>""" % \
-            (name, name, name, name+"_id", name+"_description",' checked="checked"' if default else "")
+        return """<input name="{}" type="hidden" value="0">
+<input name="{}" id="{}" aria-labeledby="{} {}" type="checkbox" value="1"{}>""".format(name, name, name, name+"_id", name+"_description",' checked="checked"' if default else "")
 
 boolarg = BoolArg()
 
@@ -319,7 +347,7 @@ class Boxes:
 
     def __init__(self) -> None:
         self.formats = formats.Formats()
-        self.ctx = None
+        self.ctx: Context = None # type: ignore
         description: str = ""
         if self.__doc__:
             description = inspect.cleandoc(self.__doc__)
@@ -346,44 +374,62 @@ class Boxes:
             "reproducible": False,  # If True output does not contain variable content like creation date.
         }
 
-        # Dummy attribute for static analytic tools. Will be overwritten by `argparser` at runtime.
-        self.thickness: float = 0.0
-
         self.argparser._action_groups[1].title = self.__class__.__name__ + " Settings"
         defaultgroup = self.argparser.add_argument_group(
                         "Default Settings")
+        # Dummy attribute for static analytic tools. Will be overwritten by `argparser` at runtime.
+        # Must be defined for every argument.
+        self.thickness: float = 3.0
         defaultgroup.add_argument(
             "--thickness", action="store", type=float, default=3.0,
             help="thickness of the material (in mm) [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#thickness)")
+        self.burn: float = 0.1
         defaultgroup.add_argument(
-            "--output", action="store", type=str, default="box.svg",
-            help="name of resulting file")
+            "--burn", action="store", type=float, default=0.1,
+            help='burn correction (in mm)(bigger values for tighter fit) [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#burn)')
+        self.format: str = "svg"
         defaultgroup.add_argument(
             "--format", action="store", type=str, default="svg",
             choices=self.formats.getFormats(),
             help="format of resulting file [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#format)")
-        defaultgroup.add_argument(
-            "--tabs", action="store", type=float, default=0.0,
-            help="width of tabs holding the parts in place (in mm)(not supported everywhere) [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#tabs)")
-        defaultgroup.add_argument(
-            "--qr_code", action="store", type=boolarg, default=False,
-            help="Add a QR Code with link or command line to the generated output")
-        defaultgroup.add_argument(
-            "--debug", action="store", type=boolarg, default=False,
-            help="print surrounding boxes for some structures [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#debug)")
+        self.labels: bool = True
         defaultgroup.add_argument(
             "--labels", action="store", type=boolarg, default=True,
             help="label the parts (where available)")
+        self.reference: float = 100.0
         defaultgroup.add_argument(
             "--reference", action="store", type=float, default=100.0,
             help="print reference rectangle with given length (in mm)(zero to disable) [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#reference)")
+        self.tabs: float = 0.0
+        defaultgroup.add_argument(
+            "--tabs", action="store", type=float, default=0.0,
+            help="width of tabs holding the parts in place (in mm)(not supported everywhere) [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#tabs)")
+        self.qr_code: bool = False
+        defaultgroup.add_argument(
+            "--qr_code", action="store", type=boolarg, default=False,
+            help="Add a QR Code with link or command line to the generated output")
+        self.inner_corners: str = "loop"
         defaultgroup.add_argument(
             "--inner_corners", action="store", type=str, default="loop",
             choices=["loop", "corner", "backarc"],
             help="style for inner corners [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#inner-corners)")
+        self.output: str = "box.svg"
         defaultgroup.add_argument(
-            "--burn", action="store", type=float, default=0.1,
-            help='burn correction (in mm)(bigger values for tighter fit) [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#burn)')
+            "--output", action="store", type=str, default="box.svg",
+            help="name of resulting file")
+        def spacing_type(x):
+            try:
+                return (float(x), 0.)
+            except ValueError:
+                return tuple(float(v.strip()) for v in x.split(":"))
+        self.spacing: float | tuple[float, ...] = 0.5
+        defaultgroup.add_argument(
+            "--spacing", action="store", type=spacing_type, default="0.5",
+            help='spacing around parts (multiples of thickness [: extra space in mm]) [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#spacing)')
+        self.debug: bool = False
+        defaultgroup.add_argument(
+            "--debug", action="store", type=boolarg, default=False,
+            help="print surrounding boxes for some structures [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#debug)")
 
     @contextmanager
     def saved_context(self):
@@ -397,11 +443,12 @@ class Boxes:
         finally:
             cr.restore()
 
-    def set_source_color(self, color):
+    def set_source_color(self, color: RGB) -> None:
         """
         Sets the color of the pen.
         """
-        self.ctx.set_source_rgb(*color)
+        if self.ctx is not None:
+            self.ctx.set_source_rgb(color.red, color.green, color.blue)
 
     def set_font(self, style, bold=False, italic=False):
         """
@@ -432,7 +479,7 @@ class Boxes:
             self.ctx.set_line_width(max(2 * self.burn, 0.05))
             self.set_source_color(Color.BLACK)
 
-        self.spacing = 2 * self.burn + 0.5 * self.thickness
+        self.spacing = 2 * self.burn + self.spacing[0] * self.thickness + self.spacing[1]
         self.set_font("sans-serif")
         self._buildObjects()
         if self.reference and self.format != 'svg_Ponoko':
@@ -470,6 +517,7 @@ class Boxes:
         * floats: x, y, h, hi
         * argparseSections: sx, sy, sh
         * ArgparseEdgeType: bottom_edge, top_edge
+          * pass default as single char or choices as string (first is default)
         * boolarg: outside
         * str (selection): nema_mount
         """
@@ -529,17 +577,25 @@ class Boxes:
                     "--hole_dD", action="store", type=argparseSections, default=default,
                     help="mounting hole diameter (shaft:head) in mm [\U0001F6C8](https://florianfesti.github.io/boxes/html/usermanual.html#mounting-holes)")
             elif arg == "bottom_edge":
+                choices = "Fhse"
                 if default is None: default = "h"
+                if len(default) > 1:
+                    choices = default
+                    default = choices[0]
                 self.argparser.add_argument(
                     "--bottom_edge", action="store",
-                    type=ArgparseEdgeType("Fhse"), choices=list("Fhse"),
+                    type=ArgparseEdgeType(choices), choices=list(choices),
                     default=default,
                     help="edge type for bottom edge")
             elif arg == "top_edge":
+                choices = "efFhcESŠikvLtGyY"
                 if default is None: default = "e"
+                if len(default) > 1:
+                    choices = default
+                    default = choices[0]
                 self.argparser.add_argument(
                     "--top_edge", action="store",
-                    type=ArgparseEdgeType("efFhcESŠikvLtGyY"), choices=list("efFhcESŠikvfLtGyY"),
+                    type=ArgparseEdgeType(choices), choices=list(choices),
                     default=default, help="edge type for top edge")
             elif arg == "outside":
                 if default is None: default = True
@@ -550,7 +606,7 @@ class Boxes:
                 if default is None: default = 23
                 self.argparser.add_argument(
                     "--nema_mount", action="store",
-                    type=int, choices=list(sorted(self.nema_sizes.keys())),
+                    type=int, choices=sorted(self.nema_sizes.keys()),
                     default=default, help="NEMA size of motor")
             else:
                 raise ValueError("No default for argument", arg)
@@ -700,12 +756,12 @@ class Boxes:
             walls = 0
 
         if isinstance(e1, edges.BaseEdge):
-            walls += e1.startwidth() + e1.margin()
+            walls += e1.startWidth() + e1.margin()
         elif e1:
             walls += self.thickness
 
         if isinstance(e2, edges.BaseEdge):
-            walls += e2.startwidth() + e2.margin()
+            walls += e2.startWidth() + e2.margin()
         elif e2:
             walls += self.thickness
 
@@ -791,7 +847,12 @@ class Boxes:
     ### Turtle graphics commands
     ############################################################
 
-    def corner(self, degrees, radius=0, tabs=0):
+    def corner(
+        self,
+        degrees: float | list[float] | tuple[float, float],
+        radius: float = 0.0,
+        tabs: int = 0,
+    ) -> None:
         """
         Draw a corner
 
@@ -801,12 +862,13 @@ class Boxes:
         :param radius:  (Default value = 0)
         """
 
-        try:
+        # Unpack if degrees is tuple or list.
+        if isinstance(degrees, tuple) or isinstance(degrees, list):
+            if len(degrees) != 2:
+                raise ValueError("expected a two-element list or tuple")
             degrees, radius = degrees
-        except:
-            pass
 
-        rad = degrees * math.pi / 180
+        rad = degrees * math.pi / 180.0
 
         if tabs and self.tabs:
             if degrees > 0:
@@ -852,7 +914,7 @@ class Boxes:
 
         self._continueDirection(rad)
 
-    def edge(self, length, tabs=0):
+    def edge(self, length: float, tabs: int = 0) -> None:
         """
         Simple line
         :param length: length in mm
@@ -878,7 +940,7 @@ class Boxes:
             self.ctx.line_to(length, 0)
         self.ctx.translate(*self.ctx.get_current_point())
 
-    def step(self, out):
+    def step(self, out: float) -> None:
         """
         Create a parallel step perpendicular to the current direction
         Positive values move to the outside of the part
@@ -892,7 +954,7 @@ class Boxes:
             self.edge(-out)
             self.corner(-90)
 
-    def curveTo(self, x1, y1, x2, y2, x3, y3):
+    def curveTo(self, x1: float, y1: float, x2: float, y2: float, x3: float, y3: float) -> None:
         """control point 1, control point 2, end point
 
         :param x1:
@@ -908,7 +970,7 @@ class Boxes:
         rad = math.atan2(dy, dx)
         self._continueDirection(rad)
 
-    def polyline(self, *args):
+    def polyline(self, *args) -> None:
         """
         Draw multiple connected lines
 
@@ -929,7 +991,7 @@ class Boxes:
                 else:
                     self.edge(arg)
 
-    def bedBoltHole(self, length, bedBoltSettings=None, tabs=0):
+    def bedBoltHole(self, length: float, bedBoltSettings=None, tabs: int = 0) -> None:
         """
         Draw an edge with slot for a bed bolt
 
@@ -963,16 +1025,16 @@ class Boxes:
         self.corner(90)
         self.edge((length - d) / 2.0, tabs=tabs-(tabs//2))
 
-    def edgeCorner(self, edge1, edge2, angle=90):
+    def edgeCorner(self, edge1, edge2, angle: float = 90) -> None:
         """Make a corner between two Edges. Take width of edges into account"""
         edge1 = self.edges.get(edge1, edge1)
         edge2 = self.edges.get(edge2, edge2)
 
-        self.edge(edge2.startwidth() * math.tan(math.radians(angle/2.)))
+        self.edge(edge2.startWidth() * math.tan(math.radians(angle/2.)))
         self.corner(angle)
-        self.edge(edge1.endwidth() * math.tan(math.radians(angle/2.)))
+        self.edge(edge1.endWidth() * math.tan(math.radians(angle/2.)))
 
-    def regularPolygon(self, corners=3, radius=None, h=None, side=None):
+    def regularPolygon(self, corners: int = 3, radius: float | None = None, h: float | None = None, side: float | None = None) -> tuple[float, float, float]:
         """Give measures of a regular polygon
 
         :param corners: number of corners of the polygon
@@ -990,11 +1052,13 @@ class Boxes:
         elif side:
             h = 0.5 * side * math.tan(math.radians(90-180./corners))
             radius = ((side/2.)**2+h**2)**0.5
+        else:
+            raise ValueError("regularPolygon: Missing radius, h or side.")
 
         return radius, h, side
 
     @restore
-    def regularPolygonAt(self, x, y, corners, angle=0, r=None, h=None, side=None):
+    def regularPolygonAt(self, x: float, y: float, corners: int, angle: float = 0, r=None, h=None, side=None) -> None:
         """Draw regular polygon"""
         self.moveTo(x, y, angle)
         r, h, side  = self.regularPolygon(corners, r, h, side)
@@ -1003,8 +1067,8 @@ class Boxes:
             self.edge(side)
             self.corner(360./corners)
 
-    def regularPolygonWall(self, corners=3, r=None, h=None, side=None,
-                           edges='e', hole=None, callback=None, move=None):
+    def regularPolygonWall(self, corners: int = 3, r: float | None = None, h: float | None = None, side: float | None = None,
+                           edges='e', hole: float | None = None, callback: Callable | None = None, move=None) -> None:
         """Create regular polygon as a wall
 
         :param corners: number of corners of the polygon
@@ -1047,16 +1111,16 @@ class Boxes:
 
 
         if hole:
-            self.hole(side/2., h+edges[0].startwidth() + self.burn, hole/2.)
-        self.cc(callback, 0, side/2., h+edges[0].startwidth() + self.burn)
+            self.hole(side/2., h+edges[0].startWidth() + self.burn, hole/2.)
+        self.cc(callback, 0, side/2., h+edges[0].startWidth() + self.burn)
         for i in range(corners):
-            self.cc(callback, i+1, 0, edges[i].startwidth() + self.burn)
+            self.cc(callback, i+1, 0, edges[i].startWidth() + self.burn)
             edges[i](side)
             self.edgeCorner(edges[i], edges[i+1], 360.0/corners)
 
         self.move(tw, th, move)
 
-    def grip(self, length, depth):
+    def grip(self, length: float, depth: float) -> None:
         """Corrugated edge useful as a gipping area
 
         :param length: length
@@ -1069,25 +1133,19 @@ class Boxes:
             self.corner(-180, depth)
             self.corner(90, depth)
 
-    def _latchHole(self, length):
-        """
-        :param length:
-        """
+    def _latchHole(self, length: float) -> None:
         self.edge(1.1 * self.thickness)
         self.corner(-90)
         self.edge(length / 2.0 + 0.2 * self.thickness)
         self.corner(-90)
         self.edge(1.1 * self.thickness)
 
-    def _latchGrip(self, length, extra_length=0.0):
-        """
-        :param length:
-        """
+    def _latchGrip(self, length: float, extra_length: float = 0.0) -> None:
         self.corner(90, self.thickness / 4.0)
         self.grip(length / 2.0 - self.thickness / 2.0 - 0.2 * self.thickness + extra_length, self.thickness / 2.0)
         self.corner(90, self.thickness / 4.0)
 
-    def latch(self, length, positive=True, reverse=False, extra_length=0.0):
+    def latch(self, length: float, positive: bool = True, reverse: bool = False, extra_length: float = 0.0) -> None:
         """Latch to fix a flex box door to the box
 
         :param length: length in mm
@@ -1111,7 +1169,7 @@ class Boxes:
             else:
                 self.corner(90)
 
-    def handle(self, x, h, hl, r=30):
+    def handle(self, x: float, h: float, hl: float, r: float = 30) -> None:
         """Creates an Edge with a handle
 
         :param x: width in mm
@@ -1143,7 +1201,7 @@ class Boxes:
 
     ### Navigation
 
-    def moveTo(self, x, y=0.0, degrees=0):
+    def moveTo(self, x: float, y: float = 0.0, degrees: float = 0) -> None:
         """
         Move coordinate system to given point
 
@@ -1156,7 +1214,7 @@ class Boxes:
         self.ctx.rotate(degrees * math.pi / 180.0)
         self.ctx.move_to(0, 0)
 
-    def moveArc(self, angle, r=0.0):
+    def moveArc(self, angle: float, r: float = 0.0) -> None:
         """
         :param angle:
         :param r: (Default value = 0.0)
@@ -1173,7 +1231,7 @@ class Boxes:
             self.moveTo(r*math.sin(-rad),
                         -r*(1-math.cos(rad)), angle)
 
-    def _continueDirection(self, angle=0):
+    def _continueDirection(self, angle: float=0) -> None:
         """
         Set coordinate system to current position (end point)
 
@@ -1196,14 +1254,15 @@ class Boxes:
         * "up" / "down"
         * "left" / "right"
         * "mirror"
+        * "upsidedown"
         * "rotated"
         * "only"
 
         "down" and "left" move before drawing, while "up" and "right" move
         after drawing.
 
-        "mirror" will flip the part along the y-axis; "rotated" draws the
-        parts rotated 90 degrees counter clockwise; when "only" is included
+        "mirror" will flip the part along the y-axis; "upsidedown" will flip the part along the x-axis;
+        "rotated" draws the parts rotated 90 degrees counter clockwise; when "only" is included
         the move is only done when ``before`` is True
 
         :param x: width of part
@@ -1231,19 +1290,21 @@ class Boxes:
             "right": (x, 0, False),
             "only": (0, 0, None),
             "mirror": (0, 0, None),
+            "upsidedown": (0, 0, None),
             "rotated": (0, 0, None),
         }
 
         if not before:
             # restore position
+            self.ctx.stroke()
             self.ctx.restore()
             if self.labels and label:
                 self.text(label, x/2, y/2, align="middle center", color=Color.ANNOTATIONS, fontsize=4)
-            self.ctx.stroke()
+                self.ctx.stroke()
 
         for term in terms:
-            if not term in moves:
-                raise ValueError("Unknown direction: '%s'" % term)
+            if term not in moves:
+                raise ValueError(f"Unknown direction: '{term}'")
             mx, my, movebeforeprint = moves[term]
             if movebeforeprint and before:
                 self.moveTo(mx, my)
@@ -1260,17 +1321,20 @@ class Boxes:
                 self.ctx.save()
                 if "rotated" in terms:
                     self.moveTo(x, 0, 90)
-                    x, y = y, x # change back for "mirror"
+                    x, y = y, x # change back for "mirror" and "upsidedown"
                 if "mirror" in terms:
                     self.moveTo(x, 0)
                     self.ctx.scale(-1, 1)
+                if "upsidedown" in terms:
+                    self.moveTo(0, y)
+                    self.ctx.scale(1, -1)
                 self.moveTo(self.spacing / 2.0, self.spacing / 2.0)
         self.ctx.new_part()
 
         return dontdraw
 
     @restore
-    def circle(self, x, y, r):
+    def circle(self, x: float, y: float, r: float) -> None:
         """
         Draw a round disc
 
@@ -1280,7 +1344,7 @@ class Boxes:
         """
         r += self.burn
         self.moveTo(x + r, y)
-        a = 0
+        a = 0.0
         n = 10
         da = 2 * math.pi / n
         for i in range(n):
@@ -1290,7 +1354,17 @@ class Boxes:
 
     @restore
     @holeCol
-    def regularPolygonHole(self, x, y, r=0.0, d=0.0, n=6, a=0.0, tabs=0, corner_radius=0.0):
+    def regularPolygonHole(
+        self,
+        x: float,
+        y: float,
+        r: float = 0.0,
+        d: float = 0.0,
+        n: int = 6,
+        a: float = 0.0,
+        tabs: int = 0,
+        corner_radius: float = 0.0,
+    ) -> None:
         """
         Draw a hole in shape of an n-edged regular polygon
 
@@ -1334,7 +1408,7 @@ class Boxes:
 
     @restore
     @holeCol
-    def hole(self, x, y, r=0.0, d=0.0, tabs=0):
+    def hole(self, x: float, y: float, r: float = 0.0, d: float = 0.0, tabs: int = 0) -> None:
         """
         Draw a round hole
 
@@ -1353,7 +1427,7 @@ class Boxes:
 
     @restore
     @holeCol
-    def rectangularHole(self, x, y, dx, dy, r=0, center_x=True, center_y=True):
+    def rectangularHole(self, x: float, y: float, dx: float, dy: float, r: float = 0, center_x: bool = True, center_y: bool = True) -> None:
         """
         Draw a rectangular hole
 
@@ -1376,7 +1450,16 @@ class Boxes:
 
     @restore
     @holeCol
-    def dHole(self, x, y, r=None, d=None, w=None, rel_w=0.75, angle=0):
+    def dHole(
+        self,
+        x: float,
+        y: float,
+        r: float | None = None,
+        d: float | None = None,
+        w: float | None = None,
+        rel_w: float = 0.75,
+        angle: float = 0,
+    ) -> None:
         """
         Draw a hole for a shaft with flat edge - D shaped hole
 
@@ -1388,16 +1471,20 @@ class Boxes:
         :param rel_w: width in percent
         :param angle: orientation (rotation) of the flat side
         """
+        if r is None and d is None:
+            raise ValueError("You must specify either r or d.")
 
         if r is None:
-            r = d / 2.0
+            r = d / 2.0  # type: ignore[operator]
+
         if w is None:
             w = 2.0 * r * rel_w
         w -= r
         if r <= 0.0:
             return
         if abs(w) > r:
-            return self.hole(x, y, r)
+            self.hole(x, y, r)
+            return
 
         a = math.degrees(math.acos(w / r))
         self.moveTo(x, y, angle-a)
@@ -1408,7 +1495,16 @@ class Boxes:
 
     @restore
     @holeCol
-    def flatHole(self, x, y, r=None, d=None, w=None, rel_w=0.75, angle=0):
+    def flatHole(
+        self,
+        x: float,
+        y: float,
+        r: float | None = None,
+        d: float | None = None,
+        w: float | None = None,
+        rel_w: float = 0.75,
+        angle: float = 0,
+    ) -> None:
         """
         Draw a hole for a shaft with two opposed flat edges - ( ) shaped hole
 
@@ -1420,9 +1516,12 @@ class Boxes:
         :param rel_w: width in percent
         :param angle: orientation (rotation) of the flat sides
         """
+        if r is None and d is None:
+            raise ValueError("You must specify either r or d.")
 
         if r is None:
-            r = d / 2.0
+            r = d / 2.0  # type: ignore[operator]
+
         if w is None:
             w = r * rel_w
         else:
@@ -1431,7 +1530,8 @@ class Boxes:
         if r < 0.0:
             return
         if abs(w) > r:
-            return self.hole(x, y, r)
+            self.hole(x, y, r)
+            return
 
         a = math.degrees(math.acos(w / r))
         self.moveTo(x, y, angle-a)
@@ -1444,7 +1544,15 @@ class Boxes:
 
     @restore
     @holeCol
-    def mountingHole(self, x, y, d_shaft, d_head=0.0, angle=0, tabs=0):
+    def mountingHole(
+        self,
+        x: float,
+        y: float,
+        d_shaft: float,
+        d_head: float = 0.0,
+        angle: float = 0,
+        tabs: int = 0,
+    ) -> None:
         """
         Draw a pear shaped mounting hole for sliding over a screw head. Total height = 1.5* d_shaft + d_head
 
@@ -1456,7 +1564,7 @@ class Boxes:
         """
 
         if d_shaft < (2 * self.burn):
-            return  # no hole if diameter is smaller then the capabilities of the machine
+            return  # no hole if diameter is smaller than the capabilities of the machine
 
         if not d_head or d_head < (2 * self.burn): # if no head diameter is given
             self.hole(x, y ,d=d_shaft, tabs=tabs)  # only a round hole is generated
@@ -1476,22 +1584,24 @@ class Boxes:
         self.edge(2 * rs, tabs)
 
     @restore
-    def text(self, text, x=0, y=0, angle=0, align="", fontsize=10, color=[0.0, 0.0, 0.0], font="Arial"):
+    def text(self, text, x: float = 0, y: float = 0, angle: float = 0, align: str = "", fontsize: float = 10, color: RGB = Color.BLACK, font: str = "Arial"):
         """
         Draw text
 
+        :param color: (Default value = ColorPalette.BLACK)
         :param text: text to render
         :param x:  (Default value = 0)
         :param y:  (Default value = 0)
         :param angle:  (Default value = 0)
         :param align:  (Default value = "") string with combinations of (top|middle|bottom) and (left|center|right) separated by a space
         """
+
         self.moveTo(x, y, angle)
         text = text.split("\n")
 
         lines = len(text)
         height = lines * fontsize + (lines - 1) * 0.4 * fontsize
-        align = align.split()
+        align = align.split()  # type: ignore
         halign = "left"
         moves = {
             "top": -height,
@@ -1504,17 +1614,18 @@ class Boxes:
         for a in align:
             if a in moves:
                 if isinstance(moves[a], str):
-                    halign = moves[a]
+                    halign = moves[a]  # type: ignore
                 else:
-                    self.moveTo(0, moves[a])
+                    self.moveTo(0, moves[a])  # type: ignore
             else:
-                raise ValueError("Unknown alignment: %s" % align)
+                raise ValueError(f"Unknown alignment: {align}")
 
         for line in reversed(text):
-            self.ctx.show_text(line, fs=fontsize, align=halign, rgb=color, font=font)
+            if self.ctx is not None:
+                self.ctx.show_text(line, fs=fontsize, align=halign, rgb=color, font=font)
             self.moveTo(0, 1.4 * fontsize)
 
-    tx_sizes = {
+    tx_sizes: dict[int, float] = {
         1 : 0.61,
         2 : 0.70,
         3 : 0.82,
@@ -1538,11 +1649,11 @@ class Boxes:
         80 : 12.80,
         90 : 14.40,
         100 : 16.00,
-        }
+    }
 
     @restore
     @holeCol
-    def TX(self, size, x=0, y=0, angle=0):
+    def TX(self, size: int, x: float = 0, y: float = 0, angle: float = 0) -> None:
         """Draw a star pattern
 
         :param size: 1 to 100
@@ -1552,11 +1663,11 @@ class Boxes:
         """
         self.moveTo(x, y, angle)
 
-        size = self.tx_sizes.get(size, 0)
-        ri = 0.5 * size * math.tan(math.radians(30))
+        tx_size: float = self.tx_sizes.get(size, 0.0)
+        ri = 0.5 * tx_size * math.tan(math.radians(30))
         ro = ri * (2**0.5-1)
 
-        self.moveTo(size * 0.5 - self.burn, 0, -90)
+        self.moveTo(tx_size * 0.5 - self.burn, 0, -90)
         for i in range(6):
             self.corner(45, ri)
             self.corner(-150, ro)
@@ -1576,7 +1687,7 @@ class Boxes:
     }
 
     @restore
-    def NEMA(self, size, x=0, y=0, angle=0, screwholes=None):
+    def NEMA(self, size: int, x: float = 0, y: float = 0, angle: float = 0, screwholes=None) -> None:
         """Draw holes for mounting a NEMA stepper motor
 
         :param size: Nominal size in tenths of inches
@@ -1598,7 +1709,7 @@ class Boxes:
                           y * 0.5 * holedistance,
                           0.5 * diameter)
 
-    def drawPoints(self, lines, kerfdir=1, close=True):
+    def drawPoints(self, lines, kerfdir: int = 1, close: bool = True) -> None:
 
         if not lines:
             return
@@ -1616,7 +1727,7 @@ class Boxes:
             self.ctx.line_to(*lines[0])
         self.ctx.restore()
 
-    def qrcode(self, content, box_size=1.0, color=Color.ETCHING, move=None):
+    def qrcode(self, content: str, box_size: float = 1.0, color=Color.ETCHING, move: str | None = None) -> None:
         q = qrcode.QRCode(image_factory=BoxesQrCodeFactory, box_size=box_size*10)
         q.add_data(content)
         m = q.get_matrix()
@@ -1630,7 +1741,7 @@ class Boxes:
         self.move(tw, th, move)
 
     @restore
-    def showBorderPoly(self,border,color=Color.ANNOTATIONS):
+    def showBorderPoly(self, border, color: RGB = Color.ANNOTATIONS) -> None:
         """
         draw border polygon (for debugging only)
 
@@ -1687,7 +1798,7 @@ class Boxes:
             n = 8
             a = 22.5
         else:
-            raise ValueError("fillHoles - unknown hole style: %s)" % style)
+            raise ValueError(f"fillHoles - unknown hole style: {style})")
 
 # note to myself: ^y  x>
 
@@ -1988,9 +2099,11 @@ class Boxes:
                                 segment_max = 0
                 y += step_y
         else:
-           raise ValueError("fillHoles - unknown hole pattern: %s)" % pattern)
+           raise ValueError(f"fillHoles - unknown hole pattern: {pattern})")
 
-    def hexHolesRectangle(self, x, y, settings=None, skip=None):
+    def hexHolesRectangle(
+        self, x: float, y: float, settings=None, skip: Callable | None = None
+    ) -> None:
         """Fills a rectangle with holes in a hex pattern.
 
         Settings have:
@@ -2030,21 +2143,20 @@ class Boxes:
                     continue
                 self.hole(px, py, r=r)
 
-    def __skipcircle(self, x, y, r, b, posx, posy):
+    def __skipcircle(self, x: float, y: float, r: float, b, posx: float, posy: float) -> bool:
         cx, cy = x / 2.0, y / 2.0
         return (dist(posx - cx, posy - cy) > (cx - r))
 
-    def hexHolesCircle(self, d, settings=None):
+    def hexHolesCircle(self, d: float, settings=None) -> None:
         """
         Fill circle with holes in a hex pattern
 
         :param d: diameter of the circle
         :param settings:  (Default value = None)
         """
-        d2 = d / 2.0
         self.hexHolesRectangle(d, d, settings=settings, skip=self.__skipcircle)
 
-    def hexHolesPlate(self, x, y, rc, settings=None):
+    def hexHolesPlate(self, x: float, y: float, rc: float, settings=None) -> None:
         """
         Fill a plate with holes in a hex pattern
 
@@ -2054,7 +2166,7 @@ class Boxes:
         :param settings:  (Default value = None)
         """
 
-        def skip(x, y, r, b, posx, posy):
+        def skip(x: float, y: float, r: float, b, posx: float, posy: float) -> bool:
             """
             :param x:
             :param y:
@@ -2070,12 +2182,12 @@ class Boxes:
             wy = 0.5 * y - rc - r
 
             if (posx <= wx) or (posy <= wx):
-                return 0
+                return False
             return dist(posx - wx, posy - wy) > rc
 
         self.hexHolesRectangle(x, y, settings, skip=skip)
 
-    def hexHolesHex(self, h, settings=None, grow=None):
+    def hexHolesHex(self, h: float, settings=None, grow: str | None = None) -> None:
         """
         Fill a hexagon with holes in a hex pattern
 
@@ -2103,12 +2215,12 @@ class Boxes:
         self.moveTo(h / 2.0 - (cy // 2) * 2 * w, h / 2.0)
         for j in range(cy):
             self.hole(2 * j * w, 0, r)
-        for i in range(1, cy / 2 + 1):
+        for i in range(1, int(cy / 2 + 1)):
             for j in range(cy - i):
                 self.hole(j * 2 * w + i * w, i * 2 * dist, r)
                 self.hole(j * 2 * w + i * w, -i * 2 * dist, r)
 
-    def flex2D(self, x, y, width=1):
+    def flex2D(self, x: float, y: float, width: float = 1) -> None:
         """
         Fill a rectangle with a pattern allowing bending in both axis
 
@@ -2147,7 +2259,7 @@ class Boxes:
         self.ctx.stroke()
 
     @restore
-    def fingerHoleRectangle(self, dx, dy, x=0., y=0., angle=0., outside=False):
+    def fingerHoleRectangle(self, dx: float, dy: float, x: float = 0., y: float = 0., angle: float = 0., outside: bool = False) -> None:
         """
         Place finger holes for four walls - attaching a box on this plane
 
@@ -2172,7 +2284,7 @@ class Boxes:
     ### parts
     ##################################################
 
-    def _splitWall(self, pieces, side):
+    def _splitWall(self, pieces: int, side: int) -> bool:
         """helper for roundedPlate and surroundingWall
         figures out what sides to split
         """
@@ -2186,20 +2298,20 @@ class Boxes:
 
     def roundedPlate(
         self,
-        x,
-        y,
-        r,
+        x: float,
+        y: float,
+        r: float,
         edge="f",
-        callback=None,
+        callback: Callable | None = None,
         holesMargin=None,
         holesSettings=None,
         bedBolts=None,
         bedBoltSettings=None,
-        wallpieces=1,
-        extend_corners=True,
-        move=None,
-        label=None,
-    ):
+        wallpieces: int = 1,
+        extend_corners: bool = True,
+        move: str | None = None,
+        label: str | None = None,
+    ) -> None:
         """Plate with rounded corner fitting to .surroundingWall()
 
         For the callbacks the sides are counted depending on wallpieces
@@ -2242,13 +2354,13 @@ class Boxes:
         for nr, l in enumerate((lx, ly, lx, ly)):
             if self._splitWall(wallpieces, nr):
                 for i in range(2):
-                    self.cc(callback, wallcount, y=edge.startwidth()+self.burn)
+                    self.cc(callback, wallcount, y=edge.startWidth()+self.burn)
                     edge(l / 2.0 ,
                          bedBolts=self.getEntry(bedBolts, wallcount),
                          bedBoltSettings=self.getEntry(bedBoltSettings, wallcount))
                     wallcount += 1
             else:
-                self.cc(callback, wallcount, y=edge.startwidth()+self.burn)
+                self.cc(callback, wallcount, y=edge.startWidth()+self.burn)
                 edge(l,
                      bedBolts=self.getEntry(bedBolts, wallcount),
                      bedBoltSettings=self.getEntry(bedBoltSettings, wallcount))
@@ -2256,15 +2368,15 @@ class Boxes:
             if extend_corners:
                 if corner_holes:
                     with self.saved_context():
-                        self.moveTo(0, edge.startwidth())
+                        self.moveTo(0, edge.startWidth())
                         self.polyline(0, (90, r), 0, -90, t, -90, 0,
                                       (-90, r+t), 0, -90, t, -90, 0,)
                         self.ctx.stroke()
-                self.corner(90, r + edge.startwidth())
+                self.corner(90, r + edge.startWidth())
             else:
-                self.step(-edge.endwidth())
+                self.step(-edge.endWidth())
                 self.corner(90, r)
-                self.step(edge.startwidth())
+                self.step(edge.startWidth())
 
         self.ctx.restore()
         self.ctx.save()
@@ -2283,9 +2395,11 @@ class Boxes:
 
         self.move(overallwidth, overallheight, move, label=label)
 
-    def surroundingWallPiece(self, cbnr, x, y, r, pieces=1):
+    def surroundingWallPiece(
+        self, cbnr: int, x: float, y: float, r: float, pieces: int = 1
+    ) -> tuple[bool, float, bool]:
         """
-        Return the geometry of a pices of surroundingWall with the given
+        Return the geometry of a piece of surroundingWall with the given
         callback number.
         :param cbnr: number of the callback corresponding to this part of the wall
         :param x: width of matching roundedPlate
@@ -2300,7 +2414,7 @@ class Boxes:
             if pieces > 0: # hack to get the right splits
                 pieces += 1
         else:
-            sides = (x/2-r, y - 2*r, x - 2*r, y - 2*r, x - 2*r)
+            sides = (x/2-r, y - 2*r, x - 2*r, y - 2*r, x - 2*r)  # type: ignore[assignment]
 
         wallcount = 0
         for nr, l in enumerate(sides):
@@ -2350,13 +2464,13 @@ class Boxes:
         left = self.edges.get(left, left)
         right = self.edges.get(right, right)
 
-        # XXX assumes startwidth == endwidth
+        # XXX assumes startWidth == endWidth
         if extend_corners:
             topwidth = t
             bottomwidth = t
         else:
-            topwidth = top.startwidth()
-            bottomwidth = bottom.startwidth()
+            topwidth = top.startWidth()
+            bottomwidth = bottom.startWidth()
 
         overallwidth = 2*x + 2*y - 8*r + 4*c4 + (self.edges["d"].spacing() + self.edges["D"].spacing() + self.spacing) * pieces
         overallheight = h + max(t, top.spacing()) + max(t, bottom.spacing())
@@ -2392,9 +2506,9 @@ class Boxes:
                     self.edgeCorner(right, top, 90)
                     for n, d in enumerate(reversed(tops)):
                         if n % 2: # flex
-                            self.step(topwidth-top.endwidth())
+                            self.step(topwidth-top.endWidth())
                             self.edge(d)
-                            self.step(top.startwidth()-topwidth)
+                            self.step(top.startWidth()-topwidth)
                         else:
                             top(d)
                     self.edgeCorner(top, left, 90)
@@ -2415,9 +2529,9 @@ class Boxes:
                 wallcount += 1
                 bottom(l)
                 tops.append(l)
-            self.step(bottomwidth-bottom.endwidth())
+            self.step(bottomwidth-bottom.endWidth())
             self.edges["X"](c4, h + topwidth + bottomwidth)
-            self.step(bottom.startwidth()-bottomwidth)
+            self.step(bottom.startWidth()-bottomwidth)
             tops.append(c4)
 
         self.move(overallwidth, overallheight, move)
@@ -2480,13 +2594,13 @@ class Boxes:
             self.moveTo(edges[-1].spacing())
         self.moveTo(0, edges[0].margin())
         for i, l in enumerate((x, y, x, y)):
-            self.cc(callback, i, y=edges[i].startwidth() + self.burn)
+            self.cc(callback, i, y=edges[i].startWidth() + self.burn)
             e1, e2 = edges[i], edges[i + 1]
             if (2*i-1 in ignore_widths or
                 2*i-1+8 in ignore_widths):
-                l += edges[i-1].endwidth()
+                l += edges[i-1].endWidth()
             if 2*i in ignore_widths:
-                l += edges[i+1].startwidth()
+                l += edges[i+1].startWidth()
                 e2 = self.edges["e"]
             if 2*i+1 in ignore_widths:
                 e1 = self.edges["e"]
@@ -2498,7 +2612,7 @@ class Boxes:
 
         if holesMargin is not None:
             self.moveTo(holesMargin,
-                        holesMargin + edges[0].startwidth())
+                        holesMargin + edges[0].startWidth())
             self.hexHolesRectangle(x - 2 * holesMargin, y - 2 * holesMargin, settings=holesSettings)
 
         self.move(overallwidth, overallheight, move, label=label)
@@ -2551,13 +2665,13 @@ class Boxes:
             self.cc(callback, i, x=-rl)
             if flanges[i]:
                 if edges[i] is self.edges["F"] or edges[i] is self.edges["h"]:
-                    self.fingerHolesAt(flanges[i-1]+edges[i-1].endwidth()-rl, 0.5*t+flanges[i], l,
+                    self.fingerHolesAt(flanges[i-1]+edges[i-1].endWidth()-rl, 0.5*t+flanges[i], l,
                                        angle=0)
-                self.edge(l+flanges[i-1]+flanges[i+1]+edges[i-1].endwidth()+edges[i+1].startwidth()-rl-rr)
+                self.edge(l+flanges[i-1]+flanges[i+1]+edges[i-1].endWidth()+edges[i+1].startWidth()-rl-rr)
             else:
-                self.edge(flanges[i-1]+edges[i-1].endwidth()-rl)
+                self.edge(flanges[i-1]+edges[i-1].endWidth()-rl)
                 edges[i](l)
-                self.edge(flanges[i+1]+edges[i+1].startwidth()-rr)
+                self.edge(flanges[i+1]+edges[i+1].startWidth()-rr)
             self.corner(90, rr)
         self.move(tw, th, move, label=label)
 
@@ -2586,6 +2700,9 @@ class Boxes:
         if len(edges) != 3:
             raise ValueError("two or three edges required")
 
+        if num <= 0:
+            return
+
         r = min(r, x, y)
         a = math.atan2(y-r, float(x-r))
         alpha = math.degrees(a)
@@ -2612,7 +2729,7 @@ class Boxes:
 
         for n in range(num):
             for i, l in enumerate((x, y)):
-                self.cc(callback, i, y=edges[i].startwidth() + self.burn)
+                self.cc(callback, i, y=edges[i].startWidth() + self.burn)
                 edges[i](l,
                          bedBolts=self.getEntry(bedBolts, i),
                          bedBoltSettings=self.getEntry(bedBoltSettings, i))
@@ -2622,11 +2739,11 @@ class Boxes:
 
             self.corner(alpha, r)
             self.cc(callback, 2)
-            self.step(edges[2].startwidth())
+            self.step(edges[2].startWidth())
             edges[2](((x-r)**2+(y-r)**2)**0.5)
-            self.step(-edges[2].endwidth())
+            self.step(-edges[2].endWidth())
             self.corner(90-alpha, r)
-            self.edge(edges[0].startwidth())
+            self.edge(edges[0].startWidth())
             self.corner(90)
             self.ctx.stroke()
 
@@ -2636,9 +2753,16 @@ class Boxes:
 
         self.move(overallwidth, overallheight, move, label=label)
 
-    def trapezoidWall(self, w, h0, h1, edges="eeee",
-                           callback=None, move=None,
-                           label=""):
+    def trapezoidWall(
+        self,
+        w: float,
+        h0: float,
+        h1: float,
+        edges="eeee",
+        callback: Callable | None = None,
+        move=None,
+        label: str = "",
+    ) -> None:
         """
         Rectangular trapezoidal wall
 
@@ -2654,7 +2778,7 @@ class Boxes:
         edges = [self.edges.get(e, e) for e in edges]
 
         overallwidth = w + edges[-1].spacing() + edges[1].spacing()
-        overallheight = max(h0, h1) + edges[0].spacing()
+        overallheight = max(h0, h1) + edges[0].spacing() + edges[2].spacing()
 
         if self.move(overallwidth, overallheight, move, before=True):
             return
@@ -2663,10 +2787,10 @@ class Boxes:
         l = ((h0-h1)**2+w**2)**0.5
 
         self.moveTo(edges[-1].spacing(), edges[0].margin())
-        self.cc(callback, 0, y=edges[0].startwidth())
+        self.cc(callback, 0, y=edges[0].startWidth())
         edges[0](w)
         self.edgeCorner(edges[0], edges[1], 90)
-        self.cc(callback, 1, y=edges[1].startwidth())
+        self.cc(callback, 1, y=edges[1].startWidth())
         edges[1](h1)
         self.edgeCorner(edges[1], self.edges["e"], 90)
         self.corner(a)
@@ -2674,15 +2798,23 @@ class Boxes:
         edges[2](l)
         self.corner(-a)
         self.edgeCorner(self.edges["e"], edges[-1], 90)
-        self.cc(callback, 3, y=edges[-1].startwidth())
+        self.cc(callback, 3, y=edges[-1].startWidth())
         edges[3](h0)
         self.edgeCorner(edges[-1], edges[0], 90)
 
         self.move(overallwidth, overallheight, move, label=label)
 
-    def trapezoidSideWall(self, w, h0, h1, edges="eeee",
-                          radius=0.0, callback=None, move=None,
-                          label=""):
+    def trapezoidSideWall(
+        self,
+        w: float,
+        h0: float,
+        h1: float,
+        edges="eeee",
+        radius: float = 0.0,
+        callback: Callable | None = None,
+        move=None,
+        label: str = "",
+    ) -> None:
         """
         Rectangular trapezoidal wall
 
@@ -2707,31 +2839,31 @@ class Boxes:
         r = min(radius, abs(h0-h1))
         ws = w-r
         if h0 > h1:
-            ws += edges[1].endwidth()
+            ws += edges[1].endWidth()
         else:
-            ws += edges[3].startwidth()
+            ws += edges[3].startWidth()
         hs = abs(h1-h0) - r
         a = math.degrees(math.atan(hs/ws))
         l = (ws**2+hs**2)**0.5
 
         self.moveTo(edges[-1].spacing(), edges[0].margin())
-        self.cc(callback, 0, y=edges[0].startwidth())
+        self.cc(callback, 0, y=edges[0].startWidth())
         edges[0](w)
         self.edgeCorner(edges[0], edges[1], 90)
-        self.cc(callback, 1, y=edges[1].startwidth())
+        self.cc(callback, 1, y=edges[1].startWidth())
         edges[1](h1)
 
         if h0 > h1:
             self.polyline(0, (90-a, r))
             self.cc(callback, 2)
             edges[2](l)
-            self.polyline(0, (a, r), edges[3].startwidth(), 90)
+            self.polyline(0, (a, r), edges[3].startWidth(), 90)
         else:
-            self.polyline(0, 90, edges[1].endwidth(), (a, r))
+            self.polyline(0, 90, edges[1].endWidth(), (a, r))
             self.cc(callback, 2)
             edges[2](l)
             self.polyline(0, (90-a, r))
-        self.cc(callback, 3, y=edges[-1].startwidth())
+        self.cc(callback, 3, y=edges[-1].startWidth())
         edges[3](h0)
         self.edgeCorner(edges[-1], edges[0], 90)
 
@@ -2744,7 +2876,17 @@ class Boxes:
         ext = [ 0.0 ] * 4
         angle = 0
 
-        def checkpoint(ext, x, y):
+        def _angle_in_sweep(start, sweep, target):
+            """Return True if target angle is part of an angular sweep."""
+            if abs(sweep) >= 360:
+                return True
+            start = start % 360
+            target = target % 360
+            if sweep >= 0:
+                return ((target - start) % 360) <= sweep
+            return ((start - target) % 360) <= -sweep
+
+        def checkpoint(ext: list[float], x: float, y: float) -> None:
             ext[0] = min(ext[0], x)
             ext[1] = min(ext[1], y)
             ext[2] = max(ext[2], x)
@@ -2782,17 +2924,16 @@ class Boxes:
                     centerx = posx + r * math.cos(math.radians(angle-90))
                     centery = posy + r * math.sin(math.radians(angle-90))
 
+                # The arc point angle around the center is rotated by +/-90 deg
+                # relative to the heading angle depending on sweep direction.
+                start = angle - 90 if a > 0 else angle + 90
                 for direction in (0, 90, 180, 270):
-                    if (a > 0 and
-                        angle <= direction and (angle + a) % 360 >= direction):
-                        direction -= 90
-                    elif (a < 0 and
-                          angle >= direction and (angle + a) % 360 <= direction):
-                        direction -= 90
-                    else:
-                        continue
-                    checkpoint(ext, centerx + r * math.cos(math.radians(direction)), centery + r * math.sin(math.radians(direction)))
-                    #print("%4s %4s %4s %f %f" % (angle, direction+90, angle+a, centerx + r * math.cos(math.radians(direction)), centery + r * math.sin(math.radians(direction))))
+                    if _angle_in_sweep(start, a, direction):
+                        checkpoint(
+                            ext,
+                            centerx + r * math.cos(math.radians(direction)),
+                            centery + r * math.sin(math.radians(direction)),
+                        )
                 angle = (angle + a) % 360
                 if a > 0:
                     posx = centerx + r * math.cos(math.radians(angle-90))
@@ -2851,9 +2992,16 @@ class Boxes:
         #print(borders)
         return borders
 
-    def polygonWall(self, borders, edge="f", turtle=False,
-                    correct_corners=True,
-                    callback=None, move=None, label=""):
+    def polygonWall(
+        self,
+        borders,
+        edge="f",
+        turtle: bool = False,
+        correct_corners: bool = True,
+        callback: Callable | None = None,
+        move: str | None = None,
+        label: str = "",
+    ) -> None:
         """
         Polygon wall for all kind of multi-edged objects
 
@@ -2908,7 +3056,7 @@ class Boxes:
             self.move(tw, th, move, label=label)
 
     @restore
-    def polygonWalls(self, borders, h, bottom="F", top="F", symmetrical=True):
+    def polygonWalls(self, borders, h, bottom="F", top="F", symmetrical: bool = True) -> None:
         if not borders:
             return
 
@@ -3001,7 +3149,7 @@ class Boxes:
     ### Place Parts
     ##################################################
 
-    def partsMatrix(self, n, width, move, part, *l, **kw):
+    def partsMatrix(self, n: int, width: int, move: str | None, part: Callable, *l, **kw) -> None:
         """place many of the same part
 
         :param n: number of parts
@@ -3021,7 +3169,7 @@ class Boxes:
 
         if not move:
             move = ""
-        move = move.split()
+        move: list[str] = move.split()  # type: ignore[no-redef]
 
         #move down / left before
         for m in move:
@@ -3058,26 +3206,26 @@ class Boxes:
             for i in range(width):
                 part(*l, **kw)
 
-    def mirrorX(self, f, offset=0.0):
-        """Wrap a function to draw mirrored at the y axis
+    def mirrorX(self, f: Callable, offset: float = 0.0) -> Callable:
+        """Wrap a function to draw mirrored at the y-axis
 
         :param f: function to wrap
         :param offset: (default value = 0.0) axis to mirror at
         """
-        def r():
+        def r() -> None:
             self.moveTo(offset, 0)
             with self.saved_context():
                 self.ctx.scale(-1, 1)
                 f()
         return r
 
-    def mirrorY(self, f, offset=0.0):
-        """Wrap a function to draw mirrored at the x axis
+    def mirrorY(self, f: Callable, offset: float = 0.0) -> Callable:
+        """Wrap a function to draw mirrored at the x-axis
 
         :param f: function to wrap
         :param offset: (default value = 0.0) axis to mirror at
         """
-        def r():
+        def r() -> None:
             self.moveTo(0, offset)
             with self.saved_context():
                 self.ctx.scale(1, -1)

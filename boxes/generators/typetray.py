@@ -12,6 +12,7 @@
 #
 #   You should have received a copy of the GNU General Public License
 #   along with this program.  If not, see <http://www.gnu.org/licenses/>.
+from pathlib import Path
 
 from boxes import *
 from boxes import Color, edges
@@ -71,6 +72,8 @@ class TypeTray(_TopEdge):
         self.addSettingsArgs(LidSettings)
         self.buildArgParser("sx", "sy", "h", "hi", "outside", "bottom_edge",
                             "top_edge")
+        self.addSettingsArgs(FingerHoleEdgeSettings)
+
         self.argparser.add_argument(
             "--back_height",  action="store", type=float, default=0.0,
             help="additional height of the back wall - e top edge only")
@@ -81,7 +84,7 @@ class TypeTray(_TopEdge):
             "--gripheight", action="store", type=float, default=30,
             dest="gh", help="height of the grip hole in mm")
         self.argparser.add_argument(
-            "--gripwidth", action="store", type=float, default=70,
+            "--gripwidth", action="store", type=float, default=0,
             dest="gw", help="width of th grip hole in mm (zero for no hole)")
         self.argparser.add_argument(
             "--handle", type=boolarg, default=False, help="add handle to the bottom (changes bottom edge in the front)")
@@ -116,21 +119,19 @@ class TypeTray(_TopEdge):
                 "--label_file", action="store", type=argparse.FileType('r'),
                 help="file with compartment labels. One line per compartment")
 
-        self.addSettingsArgs(FingerHoleEdgeSettings)
-
     @property
     def fingerholedepth(self):
-        if self.fingerhole == 'custom':
+        if self.fingerholes == 'custom':
             return self.fingerhole_depth
-        elif self.fingerhole == 'regular':
+        elif self.fingerholes == 'regular':
             a = self.h/4
             if a < 35:
                 return a
             else:
                 return 35
-        elif self.fingerhole == 'deep':
+        elif self.fingerholes == 'deep':
             return self.h-self.thickness-10
-        elif self.fingerhole == 'none':
+        elif self.fingerholes == 'none':
             return 0
 
     def xSlots(self):
@@ -155,13 +156,13 @@ class TypeTray(_TopEdge):
         posx = -0.5 * self.thickness
         for x in self.sx[:-1]:
             posx += x + self.thickness
-            self.fingerHolesAt(posx, 0, self.hi)
+            self.fingerHolesAt(posx, 0, min(self.h, self.hi))
 
     def yHoles(self):
         posy = -0.5 * self.thickness
         for y in self.sy[:-1]:
             posy += y + self.thickness
-            self.fingerHolesAt(posy, 0, self.hi)
+            self.fingerHolesAt(posy, 0, min(self.h, self.hi))
 
     def gripHole(self):
         if not self.gw:
@@ -196,7 +197,7 @@ class TypeTray(_TopEdge):
 
             # Generate text
             self.text(
-                "%s" % self.textcontent[self.textnumber],
+                f"{self.textcontent[self.textnumber]}",
                 textx,
                 texty,
                 0,
@@ -236,14 +237,14 @@ class TypeTray(_TopEdge):
             self.edges[self.top_edge].settings.style = "flush_inset"
             ignore_widths = [1, 3, 4, 6]
 
-        bh = self.back_height if self.top_edge == "e" else 0.0
+        bh = self.back_height if self.top_edge in "eG" else 0.0
 
         self.textcontent = []
         if hasattr(self, "label_text"):
-            self.textcontent = self.label_text.split("\r\n")
+            self.textcontent = self.label_text.splitlines()
         else:
             if self.label_file:
-                with open(self.label_file) as f:
+                with Path(self.label_file).open() as f:
                     self.textcontent = f.readlines()
         self.textnumber = 0
 
@@ -260,10 +261,10 @@ class TypeTray(_TopEdge):
 
         # front
         if self.text_at_front:
-            frontCBs = [lambda:(self.textCB(), self.mirrorX(self.xHoles, x)()),
+            frontCBs = [lambda:(self.textCB(), self.xHoles()),
                         None, self.gripHole]
         else:
-            frontCBs = [self.mirrorX(self.xHoles, x), None, self.gripHole]
+            frontCBs = [self.xHoles, None, self.gripHole]
 
         # finger holes at front wall
         if not self.closedtop and \
@@ -284,16 +285,18 @@ class TypeTray(_TopEdge):
         # Inner walls
 
         be = "f" if b != "e" else "e"
+        le = "f" if self.hi <= self.h else edges.CompoundEdge(self, "ef", [self.hi-self.h, self.h])
+        re = "f" if self.hi <= self.h else edges.CompoundEdge(self, "fe", [self.h, self.hi-self.h])
 
         ######
         for i in range(len(self.sy) - 1):
 
-            e = [edges.SlottedEdge(self, self.sx, be), "f",
-                 edges.SlottedEdge(self, self.sx[::-1], "A", slots=0.5 * hi), "f"]
+            e = [edges.SlottedEdge(self, self.sx, be), re,
+                 edges.SlottedEdge(self, self.sx[::-1], "A", slots=0.5 * hi), le]
 
             if self.closedtop and sameh:
-                e = [edges.SlottedEdge(self, self.sx, be), "f",
-                     edges.SlottedEdge(self, self.sx[::-1], "f", slots=0.5 * hi), "f"]
+                e = [edges.SlottedEdge(self, self.sx, be), re,
+                     edges.SlottedEdge(self, self.sx[::-1], "f", slots=0.5 * hi), le]
 
             self.rectangularWall(x, hi, e, move="up", callback=[self.textCB],
                                  label=f"inner x {i+1}")
@@ -303,18 +306,18 @@ class TypeTray(_TopEdge):
         # finger holes at back wall
         if not self.closedtop and \
            self.fingerholes in ("back", "front-and-back"):
-            tb = edges.SlottedEdge(self, self.sx, "A")
+            tb = edges.SlottedEdge(self, self.sx[::-1], "A")
 
         if bh:
             self.rectangularWall(x, h+bh, [b, "f", tb, "f"],
                                  callback=[self.xHoles],
                                  ignore_widths=[],
-                                 move="up", label="back")
+                                 move="mirror up", label="back")
         else:
             self.rectangularWall(x, h, [b, "F", tb, "F"],
                                  callback=[self.xHoles],
                                  ignore_widths=ignore_widths,
-                                 move="up", label="back")
+                                 move="mirror up", label="back")
 
         # top / lid
         if self.closedtop and sameh:
@@ -355,8 +358,8 @@ class TypeTray(_TopEdge):
         # inner walls
         for i in range(len(self.sx) - 1):
             e = [edges.SlottedEdge(self, self.sy, be, slots=0.5 * hi),
-                 "f", "e", "f"]
+                 re, "e", le]
             if self.closedtop and sameh:
-                e = [edges.SlottedEdge(self, self.sy, be, slots=0.5 * hi),"f",
-                     edges.SlottedEdge(self, self.sy[::-1], "f"), "f"]
+                e = [edges.SlottedEdge(self, self.sy, be, slots=0.5 * hi), re,
+                     edges.SlottedEdge(self, self.sy[::-1], "f"), le]
             self.rectangularWall(y, hi, e, move="up", label=f"inner y {i+1}")

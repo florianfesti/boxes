@@ -29,7 +29,7 @@ Bottom panel, sloped front panel and label panel (if enabled).
     def __init__(self) -> None:
         super().__init__()
 
-        self.buildArgParser(x=80, h=150)
+        self.buildArgParser(sx="80", h=150)
 
         self.argparser.add_argument(
             "--hopper_depth",  action="store", type=float, default=50,
@@ -53,6 +53,17 @@ Bottom panel, sloped front panel and label panel (if enabled).
             "--label_ratio",  action="store", type=float, default=0.2,
             help="Fraction of the label of the dispenser")
 
+    def wallCB(self, sx, l, wall=False):
+        def CB():
+            t = self.thickness
+            posx = -0.5*t
+            for x in sx[:-1]:
+                posx += x + t
+                if wall:
+                    self.wallHolesAt(posx, 0, l, 90)
+                else:
+                    self.fingerHolesAt(posx, 0, l, 90)
+        return CB
 
     def render(self):
         self.generateWallEdges() # creates the aAbBcCdD| edges
@@ -65,7 +76,7 @@ Bottom panel, sloped front panel and label panel (if enabled).
         lr = self.label_ratio if self.label_ratio < 1 else 0.999
         t = self.thickness
 
-        x = self.x
+        x = sum(self.sx) + self.thickness * (len(self.sx) - 1)
         h = self.h
 
         # Check that sa generates a valid dispenser
@@ -77,7 +88,7 @@ Bottom panel, sloped front panel and label panel (if enabled).
             a = maxsa
 
         # Get the width of the 'h' edge
-        wh = self.edges["h"].startwidth()
+        wh = self.edges["h"].startWidth()
 
         # Check that ratios are valid
         if not self.label:
@@ -114,26 +125,35 @@ Bottom panel, sloped front panel and label panel (if enabled).
 
         with self.saved_context():
             # Bottom panel with finger joints
-            self.rectangularWall(x, hd+df, "ffGf", label="bottom", move="up")
+            self.rectangularWall(x, hd+df, "ffGf",
+                                 callback=[self.wallCB(self.sx, hd+df)],
+                                 label="bottom", move="up")
 
             if self.label:
                 # Sloped front with label area
-                self.rectangularWall(x, sl,
-                                   "gfkf", label="slope", move="up")
+                self.rectangularWall(x, sl, "gfkf",
+                                     callback=[self.wallCB(self.sx, sl)],
+                                     label="slope", move="up")
                 # Label panel
-                self.rectangularWall(x, dh*lr,
-                                   "Kfef", label="label", move="up")
+                self.rectangularWall(x, dh*lr, "Kfef",
+                                     callback=[self.wallCB(self.sx, dh*lr)],
+                                     label="label", move="up")
             else:
                 # Sloped front without label
-                self.rectangularWall(x, sl,
-                                   "gfef", label="slope", move="up")
+                self.rectangularWall(x, sl, "gfef",
+                                     callback=[self.wallCB(self.sx, sl)],
+                                     label="slope", move="up")
             # Back panel with wall mount edges
-            self.rectangularWall(x, h, "hCec", label="back", move="up")
+            self.rectangularWall(x, h, "hCec",
+                                 callback=[self.wallCB(self.sx, h, True)],
+                                 label="back", move="up")
             # Front panel of hopper
-            self.rectangularWall(x, h-dh, "efef", label="front", move="up")
+            self.rectangularWall(x, h-dh, "efef",
+                                 callback=[self.wallCB(self.sx, h-dh)],
+                                 label="front", move="up")
 
         # Non drawn spacer to move wall pieces to the right
-        self.rectangularWall(self.x, 3, "DDDD", label="movement", move="right only")
+        self.rectangularWall(x, 3, "DDDD", label="movement", move="right only")
 
 
         sideEdges = [
@@ -148,6 +168,19 @@ Bottom panel, sloped front panel and label panel (if enabled).
             wh, 90,              # Width of an 'h' edge to close the box
             ]
 
+        middleEdges = [
+            t, 0,                # nudge along by thickness
+            hd+df, 90-a,   # hopper depth + dispenser flat, then rotate slope angle with a radius of an 'h' edge
+            sl, a,         # slope length, then rotate back to vertical with a radius of an 'h' edge
+            dh*lr, b,            # label height, then rotate to the angle between label and dispenser
+            tl, -b,              # top slope length, then rotate back to vertical
+            h-dh, 90,            # Additional hopper height, then rotate to horizontal
+            hd+t, 90,              # Hopper depth + 'h' edge width + thickness, then rotate to vertical
+            h, 0,                # Wall edge to the bottom
+            0, 90,              # Width of an 'h' edge to close the box
+            ]
 
         self.polygonWall(sideEdges, "ehhhehebe",correct_corners=False, label="left", move="up")
         self.polygonWall(sideEdges, "ehhhehebe",correct_corners=False, label="right", move="up mirror")
+        for i in range(len(self.sx)-1):
+            self.polygonWall(middleEdges, "efffefebe",correct_corners=False, label="divider", move="up")

@@ -15,8 +15,10 @@ boxes.egg-info/
 .idea
 documentation/src/generators.inc
 *.ipynb_checkpoints
-venv/
+venv*/
 .vscode/
 tracker.log
 *.isorted
 .DS_Store
+.venv/
+flake.lock

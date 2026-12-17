@@ -18,4 +18,4 @@ services:
       - /app/scripts
       - ./:/app
     ports:
-      - 4455:8000
+      - "4455:8000"

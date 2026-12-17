@@ -55,7 +55,7 @@ class CustomBuildExtCommand(build_py):
             # we are most probably building a Debian package
             # let us define a simple path!
             path="/usr/share/inkscape/extensions"
-            self.distribution.data_files.append((path, [i for i in glob.glob(os.path.join("inkex", "*.inx"))]))
+            self.distribution.data_files.append((path, [*glob.glob(os.path.join("inkex", "*.inx"))]))
             self.distribution.data_files.append((path, ['scripts/boxes']))
             self.distribution.data_files.append((path, ['scripts/boxes_proxy.py']))
         else:
@@ -67,7 +67,7 @@ class CustomBuildExtCommand(build_py):
                 if not os.access(path, os.W_OK): # Can we install globally
                     # Not tested on Windows and Mac
                     path = os.path.expanduser("~/.config/inkscape/extensions")
-                self.distribution.data_files.append((path, [i for i in glob.glob(os.path.join("inkex", "*.inx"))]))
+                self.distribution.data_files.append((path, [*glob.glob(os.path.join("inkex", "*.inx"))]))
                 self.distribution.data_files.append((path, ['scripts/boxes']))
                 self.distribution.data_files.append((path, ['scripts/boxes_proxy.py']))
             except (CalledProcessError, FileNotFoundError) as e:

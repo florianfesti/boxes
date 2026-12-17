@@ -59,7 +59,7 @@ class ServoArg:
         return str(arg)
 
     def choices(self) -> list[str]:
-        return [name for name in self.servos]
+        return [*self.servos]
 
     def html(self, name: str, default: str, translate) -> str:
         options = "\n".join("""<option value="{}"{}>{}</option>""".format(name, ' selected="selected"' if name == default else "", name) for name in self.servos)

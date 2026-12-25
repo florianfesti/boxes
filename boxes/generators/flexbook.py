@@ -145,35 +145,40 @@ If you have an enclosure, arrange the living hinge to be as close to your extrac
         c4 = self.c4
         t = self.thickness
 
-        tw = 2*x + 6*t + 2*c4 + t
-        th = y + 4*t
+        # The straight edges start at the inside faces of the walls.
+        # Changing the overhang must not change the distance between them.
+        radius = self.edges["h"].startWidth()
+        tw = 2*(x + t + radius) + 2*c4 + t
+        th = y + 2*radius
 
         if self.move(tw, th, move, True):
             return
 
-        self.moveTo(2*t, 0)
+        self.moveTo(radius, 0)
 
         self.edges["h"](x+t)
-        self.edges["X"](2*c4 + t, y + 4*t) # extra thickness here to make it fit
+        self.edges["X"](2*c4 + t, th) # extra thickness here to make it fit
         self.edges["e"](x+t)
-        self.corner(90, 2*t)
+        self.corner(90, radius)
         self.edges["e"](y/2)
 
-        self.rectangularHole(0, 1.5*t, latchSize+.1*t, 1.15*t)
-        self.rectangularHole((latchSize+7*t)/2, 3.5*t, t, t)
-        self.rectangularHole(-(latchSize+7*t)/2, 3.5*t, t, t)
+        # Align the latch with the opposite wall and keep its brackets together.
+        latch_offset = radius - t/2
+        self.rectangularHole(0, latch_offset, latchSize+.1*t, 1.15*t)
+        self.rectangularHole((latchSize+7*t)/2, latch_offset + 2*t, t, t)
+        self.rectangularHole(-(latchSize+7*t)/2, latch_offset + 2*t, t, t)
 
         self.edges["e"](y/2)
-        self.corner(90, 2*t)
+        self.corner(90, radius)
         self.edges["e"](x+t + 2*c4 + t) # corresponding extra thickness
         self.edges["h"](x+t)
-        self.corner(90, 2*t)
+        self.corner(90, radius)
         self.edges["h"](y)
-        self.corner(90, 2*t)
+        self.corner(90, radius)
 
         if False:
             # debug lines
-            self.moveTo(0, 2*t)
+            self.moveTo(0, radius)
             self.edges["e"](x+t + 2*c4 + x+t + t)
             self.corner(90)
             self.edges["e"](y)

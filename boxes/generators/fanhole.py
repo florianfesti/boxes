@@ -52,26 +52,18 @@ class FanHole(Boxes):
         self.corner(-a/2)
 
     def swirl(self, r, ri_rel=.1, n=20):
-
-        d = 2*r
-        #r = d/2
         ri = ri_rel * r
+        ao = 360 / n * 0.8
+        angle = math.radians(ao)
 
-        ai = 90
-        ao = 360/n * 0.8
-        # angle going in
-        a1 = math.degrees(math.atan(
-            ri*math.sin(math.radians(ai)) /
-            (r - ri*math.cos(math.radians(ai)))))
-        d1= (ri*math.sin(math.radians(ai))**2 +
-             (r - ri*math.cos(math.radians(ai)))**2)**.5
-        d2= (ri*math.sin(math.radians(ai-ao))**2 +
-             (r - ri*math.cos(math.radians(ai-ao)))**2)**.5
-
-        # angle coming out
-        a_i2 = math.degrees(math.atan(
-            (r*math.sin(math.radians(ao)) - ri*math.sin(math.radians(ai))) /
-            (r*math.cos(math.radians(ao)) - ri*math.cos(math.radians(ai)))))
+        # With the outer arc starting at (r, 0), both sides meet at (0, ri).
+        # Use the same chord components for the lengths and directions.
+        d1 = math.hypot(r, ri)
+        a1 = math.degrees(math.atan2(ri, r))
+        dx = r * math.cos(angle)
+        dy = r * math.sin(angle) - ri
+        d2 = math.hypot(dx, dy)
+        a_i2 = math.degrees(math.atan2(dy, dx))
         a3 = a1 + a_i2
         a2 = 90 + a_i2 - ao
 

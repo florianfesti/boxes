@@ -47,6 +47,23 @@ class TestSVG:
     def test_generators_available(self) -> None:
         assert len(self.all_generators) != 0
 
+    @pytest.mark.parametrize("style", ["CW Swirl", "CCW Swirl"])
+    @pytest.mark.parametrize("arms, burn", [(7, 0.04), (3, 0)])
+    def test_fan_swirl_closure(self, style: str, arms: int, burn: float) -> None:
+        fan = self.generators_by_name["FanHole"]()
+        fan.parseArgs([
+            f"--style={style}", f"--arms={arms}", "--diameter=75",
+            "--inner_disc=0.43", f"--burn={burn}", "--reference=0",
+        ])
+        fan.open()
+        fan.render()
+        svg = etree.fromstring(fan.close().getvalue())
+
+        # The SVG writer emits Z only when a cut ends where it started.
+        cuts = " ".join(p.attrib["d"] for p in svg.findall(".//{*}path"))
+        assert cuts.count("M") == arms + 4  # swirls and mounting holes
+        assert cuts.count("Z") == arms + 4
+
     # svgcheck currently do not allow inkscape custom tags.
     # @staticmethod
     # def is_valid_svg(file_path: str) -> bool:

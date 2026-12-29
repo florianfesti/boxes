@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import sys
 from pathlib import Path
 
@@ -63,6 +64,34 @@ class TestSVG:
         cuts = " ".join(p.attrib["d"] for p in svg.findall(".//{*}path"))
         assert cuts.count("M") == arms + 4  # swirls and mounting holes
         assert cuts.count("Z") == arms + 4
+
+    @pytest.mark.parametrize("stretch", [0.95, 1.05])
+    def test_heartbox_stretch(self, stretch: float) -> None:
+        def render(factor):
+            box = self.generators_by_name["HeartBox"]()
+            box.parseArgs(["--x=150", "--thickness=3", "--reference=0",
+                           f"--Flex_stretch={factor}"])
+            box.open()
+            box.render()
+            svg = etree.fromstring(box.close().getvalue())
+            cuts = [p.attrib["d"] for p in svg.findall(".//{*}path")]
+            assert sum(d.count("Z") for d in cuts) == 4  # two walls and two faces
+            return float(svg.attrib["width"].removesuffix("mm")), cuts[-2:]
+
+        width, faces = render(1.0)
+        adjusted, adjusted_faces = render(stretch)
+        # Two semicircles of radius 150/3 - 3/2, laid out side by side.
+        delta = 2 * math.pi * 48.5 * (1 / stretch - 1)
+        assert adjusted - width == pytest.approx(delta, abs=0.01)
+        assert adjusted_faces == faces
+
+    @pytest.mark.parametrize("stretch", ["0", "-1", "nan", "inf"])
+    def test_heartbox_invalid_stretch(self, stretch: str) -> None:
+        box = self.generators_by_name["HeartBox"]()
+        box.parseArgs([f"--Flex_stretch={stretch}"])
+        box.open()
+        with pytest.raises(ValueError, match="stretch"):
+            box.render()
 
     # svgcheck currently do not allow inkscape custom tags.
     # @staticmethod

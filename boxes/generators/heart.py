@@ -25,7 +25,7 @@ class HeartBox(Boxes):
         Boxes.__init__(self)
 
         self.addSettingsArgs(edges.FingerJointSettings, finger=1.0,space=1.0)
-        self.addSettingsArgs(edges.FlexSettings)
+        self.addSettingsArgs(edges.FlexSettings, stretch=1.0)
         self.buildArgParser(x=150, h=50)
         self.argparser.add_argument(
             "--top",  action="store", type=str, default="closed",
@@ -60,9 +60,17 @@ class HeartBox(Boxes):
         l = 2/3. * x
         r = l/2. - 0.5*t
 
-        borders = [l, (180, r), t, -90, t, (180, r), l, 90]
-        self.polygonWalls(borders, h)
+        stretch = self.edges["X"].settings.stretch
+        if not math.isfinite(stretch) or stretch <= 0:
+            raise ValueError("Flex stretch must be finite and positive")
+
+        def outline(radius):
+            return [l, (180, radius), t, -90, t, (180, radius), l, 90]
+
+        # Only the flat wall blanks need compensation for stretching at the bends.
+        self.polygonWalls(outline(r / stretch), h)
         self.rectangularWall(0, h, "FFFF", move="up only")
+        borders = outline(r)
         self.polygonWall(borders, callback=[self.CB], move="right")
         self.polygonWall(borders, move="mirror right")
         if self.top == "lid":

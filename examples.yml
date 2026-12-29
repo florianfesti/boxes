@@ -98,3 +98,15 @@ Boxes:
     args:
       y: 60
       Lid_style: flatfang
+  - box_type: TypeTray
+    name: TypeTray_organizer
+    args:
+      sx: "96"
+      sy: "68"
+      outside: 0
+      bottom_edge: F
+      h: 55
+      organizer_height: 18
+      organizer_diameter: 24
+      organizer_x_spacing: 32
+      organizer_y_spacing: 30

@@ -29,7 +29,7 @@ import time
 import traceback
 from pathlib import Path
 from typing import Any, NoReturn
-from urllib.parse import quote, unquote_plus
+from urllib.parse import quote, unquote_plus, urlencode
 from wsgiref.simple_server import make_server
 
 import markdown
@@ -104,6 +104,11 @@ def filter_url(url, non_default_args):
         return f"{base}?{'&'.join(new_args)}"
     else:
         return f"{base}"
+
+
+def _form_name(action):
+    # The option name and its argparse destination can differ.
+    return action.option_strings[0].replace("-", "")
 
 
 class ArgumentParserError(Exception): pass
@@ -193,7 +198,7 @@ class BServer:
             return gettext.translation('boxes.py', languages=langs, fallback=True)
 
     def arg2html(self, a, prefix, defaults={}, _=lambda s: s):
-        name = a.option_strings[0].replace("-", "")
+        name = _form_name(a)
         if isinstance(a, argparse._HelpAction):
             return ""
         viewname = name
@@ -643,7 +648,8 @@ class BServer:
                 environ.get('SERVER_NAME', '') == "boxes.hackerspace-bamberg.de"):
                 self.legal_url = "https://www.hackerspace-bamberg.de/Datenschutz"
 
-        lang = self.getLanguage(args, environ.get("HTTP_ACCEPT_LANGUAGE", ""))
+        accept_language = environ.get("HTTP_ACCEPT_LANGUAGE", "")
+        lang = self.getLanguage(args, accept_language)
         _ = lang.gettext
 
         if not name or name == "Gallery":
@@ -663,12 +669,30 @@ class BServer:
         box.translations = lang
 
         if render == "0":
-            defaults = {}
-            for a in args:
-                kv = a.split('=')
-                if len(kv) == 2:
-                    k, v = kv
-                    defaults[k] = html.escape(v, True)
+            # The last value wins for a checkbox preceded by its hidden input.
+            values = dict(a.split("=", 1) for a in args if "=" in a)
+            if values.pop("render", None) == "0":
+                # Compare form values before parsing or HTML escaping them.
+                for action in box.argparser._actions:
+                    key = _form_name(action)
+                    if key not in values:
+                        continue
+                    default = action.default
+                    if isinstance(action.type, boxes.BoolArg):
+                        default = int(action.type(str(default)))
+                    if values[key].replace("\r\n", "\n") == str(default):
+                        del values[key]
+
+                lang_name = lang.info().get("language")
+                if lang_name and lang_name != self.getLanguage([], accept_language).info().get("language"):
+                    values["language"] = lang_name
+                location = "./" + name
+                if values:
+                    location += "?" + urlencode(values)
+                start_response("303 See Other", [("Location", location)])
+                return []
+
+            defaults = {k: html.escape(v, True) for k, v in values.items()}
             start_response(status, headers)
             return self.args2html_cached(name, box, lang, "./" + name, defaults=defaults)
 

@@ -3383,6 +3383,19 @@ msgid "space surrounding connectors (in multiples of thickness)"
 msgstr "space surrounding connectors (in multiples of thickness)"
 
 #. name of box generator
+#: boxes/generators/walldrillholder.py
+msgid "WallDrill"
+msgstr "Wall Drill Holder"
+
+#. description of WallDrill
+#: boxes/generators/walldrillholder.py
+msgid "Holds a drill to a wall"
+msgstr "Holds a drill to a wall"
+
+msgid "WallDrill Settings"
+msgstr "Wall Drill Holder Settings"
+
+#. name of box generator
 #: boxes/generators/wallhook.py
 msgid "WallHook"
 msgstr "WallHook"

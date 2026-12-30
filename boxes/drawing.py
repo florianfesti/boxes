@@ -618,6 +618,20 @@ class PSSurface(Surface):
         ('monospaced', True, True) : 'Courier-BoldOblique',
         }
 
+    # Windows-1252: Latin-1 plus typographic characters at 128 to 159
+    encoding = "cp1252"
+    extra_glyphs = (
+        "/Euro /.notdef /quotesinglbase /florin /quotedblbase /ellipsis /dagger /daggerdbl "
+        "/circumflex /perthousand /Scaron /guilsinglleft /OE /.notdef /Zcaron /.notdef "
+        "/.notdef /quoteleft /quoteright /quotedblleft /quotedblright /bullet /endash /emdash "
+        "/tilde /trademark /scaron /guilsinglright /oe /.notdef /zcaron /Ydieresis"
+    )
+
+    def _escape_text(self, text: str) -> str:
+        """Text as content of a PostScript string in the encoding of the fonts."""
+        text = re.sub(r"([\\()])", r"\\\1", text)
+        return "".join(chr(c) if c < 127 else f"\\{c:03o}" for c in text.encode(self.encoding, "replace"))
+
     def _metadata(self) -> str:
         md = self.metadata
 
@@ -681,8 +695,10 @@ class PSSurface(Surface):
 } def
 
 """)
+        f.write("/LabelEncoding ISOLatin1Encoding 256 array copy def\n")
+        f.write(f"LabelEncoding 128 [{self.extra_glyphs}] putinterval\n")
         for font in self.fonts.values():
-            f.write(f"/{font} /{font}-Latin1 ISOLatin1Encoding ReEncode\n")
+            f.write(f"/{font} /{font}-Latin1 LabelEncoding ReEncode\n")
         # f.write(f"%%DocumentMedia: \d+x\d+mm ((\d+) (\d+)) 0 \("
         # dwg['width']=f'{w:.2f}mm'
         # dwg['height']=f'{h:.2f}mm'
@@ -710,7 +726,7 @@ class PSSurface(Surface):
                     elif C == "T":
                         m, text, params = c[3:]
                         tm = " ".join(f"{m[i]:.3f}" for i in (0, 3, 1, 4, 2, 5))
-                        text = text.replace("(", r"\(").replace(")", r"\)")
+                        text = self._escape_text(text)
                         color = " ".join(f"{c:.2f}" for c in params["rgb"].as_float_tuple())
                         align = params.get('align', 'left')
                         f.write(f"/{self.fonts[params['ff']]}-Latin1 findfont\n")

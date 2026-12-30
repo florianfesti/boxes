@@ -1,7 +1,14 @@
 import pytest
 
-from boxes.Color import Color
-from boxes.generators.flexbook import FlexBook
+try:
+    from boxes.Color import Color
+    from boxes.generators.flexbook import FlexBook
+except ImportError:
+    import sys
+    from pathlib import Path
+    sys.path.append(Path(__file__).resolve().parent.parent.__str__())
+    from boxes.Color import Color
+    from boxes.generators.flexbook import FlexBook
 
 
 @pytest.mark.parametrize("edge_width", [0.5, 1.5])

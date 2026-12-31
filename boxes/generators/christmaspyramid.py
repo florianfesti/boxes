@@ -632,29 +632,14 @@ Note: This pyramid's wheel turns counter-clockwise.
         assert self.edge_count == 6, "using the width here is probably only correct for n=6"
         a = self.side_width[self.floors+1] - self.floor_topmost_axle_hole_diameter/2 - rect_length
         b = self.side_heights[-1]
-        c = math.sqrt(a**2 + b**2)
-        angle = math.degrees(math.acos((b**2 + c**2 - a**2)/(2 * b * c)))
-        move = 'down right'
-        piece_height = b + 2 * self.edges['f'].margin()
-        for n in range(self.edge_count):
-            if n > 0:
-                move = 'right'
-            self.move(a + rect_length, piece_height, move, before=True)
-            with self.saved_context():
-                # Finger joints are painted outside the designated area, therefore
-                # we shift accordingly:
-                self.moveTo(0, self.edges['f'].margin())
-                self.edges['f'](a + rect_length)
-                self.corner(90)
-                self.edges['e'](b)
-                self.corner(90)
-                self.edges['f'](rect_length)
-                self.corner(90 - angle)
-                self.edges['e'](c)
-                self.moveTo(0, 0, degrees=90 + angle)
-                if self.labels:
-                    self.text('Top wall', rect_length, 5, align="middle center", color=Color.ANNOTATIONS, fontsize=4)
-            self.move(a + rect_length, piece_height, move, before=False)
+
+        self.trapezoidWall(b, a + rect_length, rect_length, "efef", move="rotated down only")
+        with self.saved_context():
+            for n in range(self.edge_count):
+                self.trapezoidWall(b, a + rect_length, rect_length, "efef",
+                                   label='Top wall' if n % 2 else None, move="rotated right" + ("" if n % 2 else " mirror upsidedown"))
+                if not (n % 2):
+                    self.moveTo(-a)
 
     def render_top_plate(self):
         rect_length = self.thickness * 4

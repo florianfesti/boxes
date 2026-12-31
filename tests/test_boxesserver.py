@@ -12,6 +12,7 @@ from lxml import html
     ("ABox", "x=100.0&spacing=0.5&outside=0&outside=1", ""),
     ("ABox", "x=137&y=100.0&outside=0&debug=0&debug=1", "?x=137&outside=0&debug=1"),
     ("FlexBox3", "c=1.0", ""),  # option --c has a different argparse destination
+    ("Desksign", "label=", "?label="),
     ("Desksign", "label=DeskSign%0D%0ABoxes.py", ""),
     ("Desksign", "label=Oak+%26+pine%3DA%2BB", "?label=Oak+%26+pine%3DA%2BB"),
 ])
@@ -39,5 +40,5 @@ def test_save_to_url(name, settings, query, monkeypatch):
     assert start_response.call_args.args[0] == "200 OK"
     form = html.fromstring(body).get_element_by_id("arguments")
     reopened = dict(form.form_values())
-    for key, value in parse_qsl(env["QUERY_STRING"]):
+    for key, value in parse_qsl(env["QUERY_STRING"], keep_blank_values=True):
         assert reopened[key] == value

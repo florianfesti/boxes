@@ -95,6 +95,18 @@ function initPage(num_hide = null) {
     for (let el of t) initThumbnail(el);
 }
 
+function changeLanguage(select) {
+    const form = document.getElementById("arguments");
+    if (!form) {
+        select.form.submit();
+        return;
+    }
+
+    // Save the current settings just like "Save to URL".
+    form.elements.language.value = select.value;
+    form.querySelector('button[name="render"][value="0"]').click();
+}
+
 function initArgsPage(num_hide = null) {
     initPage(num_hide);
     const i = document.querySelectorAll("td > input, td > select, td > textarea");

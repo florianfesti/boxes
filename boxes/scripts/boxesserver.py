@@ -438,7 +438,7 @@ class BServer:
 
         return """
         <form>
-            <select name="language" onchange='if(this.value != \"""" + current_language + """\") { this.form.submit(); }'>
+            <select name="language" onchange='if(this.value != \"""" + current_language + """\") { changeLanguage(this); }'>
 """ + html_option + """
             </select>
         </form>

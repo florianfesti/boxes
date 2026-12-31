@@ -12,7 +12,6 @@
 #
 #   You should have received a copy of the GNU General Public License
 #   along with this program.  If not, see <http://www.gnu.org/licenses/>.
-import math
 from pathlib import Path
 
 from boxes import *
@@ -65,16 +64,6 @@ class TypeTray(_TopEdge):
     """Type tray - allows only continuous walls"""
 
     ui_group = "Tray"
-    # CompartmentBox reuses the wall callbacks without TypeTray's parser.
-    organizer_height = 0.0
-    description = """
-For bottles or vials, use one section in each direction, bottom edge F
-and top edge e. Set organizer_height to the distance between the top
-faces of the floor and organizer plate. Fit both panels into the walls
-before closing the tray. The largest grid with material around every hole
-is centered on the plate. A positive Y offset shifts it away from the front
-grip and may reduce the row count.
-"""
 
     def __init__(self) -> None:
         Boxes.__init__(self)
@@ -103,23 +92,6 @@ grip and may reduce the row count.
             "--fingerholes", action="store", type=str, default="none",
             choices=["none", "inside-only", "front", "back", "front-and-back"],
             help="Decide which outer walls should have finger hole, too")
-
-        organizer = self.argparser.add_argument_group("Circular organizer")
-        organizer.add_argument(
-            "--organizer_height", type=float, default=self.organizer_height,
-            help="height of the plate surface above the floor in mm (0 disables it)")
-        organizer.add_argument(
-            "--organizer_diameter", type=float, default=25,
-            help="finished hole diameter in mm")
-        organizer.add_argument(
-            "--organizer_x_spacing", type=float, default=30,
-            help="horizontal center spacing in mm")
-        organizer.add_argument(
-            "--organizer_y_spacing", type=float, default=30,
-            help="front to back center spacing in mm")
-        organizer.add_argument(
-            "--organizer_y_offset", type=float, default=0,
-            help="shift rows from center in mm (positive towards the back)")
 
         label_group = self.argparser.add_argument_group("Compartment Labels")
         label_group.add_argument(
@@ -180,79 +152,13 @@ grip and may reduce the row count.
                 self.fingerHolesAt(posy, posx, x)
                 posx += x + self.thickness
 
-    def organizerAxis(self, span, pitch, offset=0):
-        diameter = self.organizer_diameter
-        if pitch <= diameter:
-            raise ValueError("Organizer spacing must exceed the hole diameter")
-        # Leave positive stock even when the last hole would just touch an edge.
-        available = span - diameter - 2 * abs(offset) - 1e-9
-        if available <= 0:
-            raise ValueError("Organizer hole and offset do not fit inside the plate")
-        count = math.ceil(available / pitch)
-        start = (span - (count - 1) * pitch) / 2 + offset
-        return [start + i * pitch for i in range(count)]
-
-    def organizerGrid(self, x, y, cutout):
-        if len(self.sx) != 1 or len(self.sy) != 1:
-            raise ValueError("Organizer requires a single undivided tray")
-        if self.bottom_edge != "F" or self.handle:
-            raise ValueError("Organizer requires bottom edge F without a handle")
-        if self.top_edge != "e" or self.back_height or self.lid.settings.style != "none":
-            raise ValueError("Organizer requires an open tray with top edge e and equal wall heights")
-
-        joint = self.edges["f"].settings
-        if not all(math.isfinite(v) for v in (
-                x, y, self.h, self.thickness, self.burn, joint.width, joint.play,
-                joint.finger, joint.space, joint.surroundingspaces,
-                self.organizer_diameter, self.organizer_x_spacing,
-                self.organizer_y_spacing, self.organizer_y_offset)):
-            raise ValueError("Organizer dimensions must be finite")
-        if self.organizer_diameter <= max(0, 2 * self.burn):
-            raise ValueError("Organizer diameter must be positive and exceed twice the burn")
-
-        center = self.organizer_height - self.thickness / 2
-        half = max(self.thickness, joint.width + joint.play) / 2
-        if self.thickness <= 0 or joint.width + joint.play <= max(0, 2 * self.burn):
-            raise ValueError("Organizer needs positive material and usable slot width")
-        for span in (x, y):
-            fingers, leftover = self.edges["f"].calcFingers(span, None)
-            # FingerHoles uses a half-span finger on short edges.
-            if not fingers and span <= max(0.75 * self.thickness, 4 * joint.play):
-                raise ValueError("Organizer edge too short for a finger joint")
-            finger = joint.finger if fingers else span / 2
-            if (joint.finger <= 0 or finger + joint.play <= max(0, 2 * self.burn)
-                    or joint.space <= joint.play or leftover <= joint.play):
-                raise ValueError("Organizer slots must clear each other and wall edges")
-        if center - half <= max(0, joint.play / 2) or center + half >= self.h:
-            raise ValueError("Organizer must clear the floor joints and top rim")
-        if self.gw:
-            if not (0 < self.gw < x and 0 < 2 * self.gh < self.h):
-                raise ValueError("Grip must fit inside the front wall")
-            if center + half >= self.h - 2 * self.gh and center - half <= self.h - self.gh:
-                raise ValueError("Organizer intersects the front grip")
-        if self.fingerholes in ("front", "back", "front-and-back"):
-            depth = cutout.absolute_depth + cutout.wallheight * cutout.relative_depth
-            width = cutout.absolute_width + x * cutout.relative_width
-            if width > 0 and center + half >= self.h - depth:
-                raise ValueError("Organizer intersects a finger cutout")
-
-        return (self.organizerAxis(x, self.organizer_x_spacing),
-                self.organizerAxis(y, self.organizer_y_spacing, self.organizer_y_offset))
-
-    def organizerSlots(self, length):
-        self.fingerHolesAt(0, self.organizer_height - self.thickness / 2, length, 0)
-
     def xHoles(self):
-        if self.organizer_height:
-            self.organizerSlots(self.sx[0])
         posx = -0.5 * self.thickness
         for x in self.sx[:-1]:
             posx += x + self.thickness
             self.fingerHolesAt(posx, 0, min(self.h, self.hi))
 
     def yHoles(self):
-        if self.organizer_height:
-            self.organizerSlots(self.sy[0])
         posy = -0.5 * self.thickness
         for y in self.sy[:-1]:
             posy += y + self.thickness
@@ -301,8 +207,6 @@ grip and may reduce the row count.
             self.textnumber +=1
 
     def render(self):
-        if not math.isfinite(self.organizer_height) or self.organizer_height < 0:
-            raise ValueError("organizer_height must be finite and non-negative")
         if self.outside:
             self.sx = self.adjustSize(self.sx)
             self.sy = self.adjustSize(self.sy)
@@ -320,8 +224,6 @@ grip and may reduce the row count.
         s = FingerHoleEdgeSettings(self.thickness, True,
                 **self.edgesettings.get("FingerHoleEdge", {}))
         s.wallheight = 0 if self.fingerholes == "none" else self.hi
-        if self.organizer_height:
-            columns, rows = self.organizerGrid(x, y, s)
         p = FingerHoleEdge(self, s)
         self.addPart(p)
 
@@ -356,15 +258,6 @@ grip and may reduce the row count.
                 self.rectangularWall(x, y, "ffYf", callback=[self.xSlots, self.ySlots], move="up", label="bottom")
             else:
                 self.rectangularWall(x, y, "ffff", callback=[self.xSlots, self.ySlots], move="up", label="bottom")
-
-        if self.organizer_height:
-            def perforate():
-                for cx in columns:
-                    for cy in rows:
-                        self.hole(cx, cy, d=self.organizer_diameter)
-
-            self.rectangularWall(x, y, "ffff", callback=[perforate],
-                                 move="up", label="organizer")
 
         # front
         if self.text_at_front:

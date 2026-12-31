@@ -211,8 +211,9 @@ class BServer:
                 hasattr(a.type, "html")):
             input = a.type.html(name, default or a.default, _)
         elif a.type == str and "\n" in a.default:
-            val = (default or a.default).split("\n")
-            input = """<textarea name="{}" id="{}" aria-labeledby="{} {}" cols="{}" rows="{}">{}</textarea>""".format(name, name, name + "_id", name + "_description", max(len(l) for l in val) + 10, len(val) + 1, default or a.default)
+            text = a.default if default is None else default
+            val = text.split("\n")
+            input = """<textarea name="{}" id="{}" aria-labeledby="{} {}" cols="{}" rows="{}">{}</textarea>""".format(name, name, name + "_id", name + "_description", max(len(l) for l in val) + 10, len(val) + 1, text)
         elif a.choices:
             options = "\n".join(
                 """    <option value="{}"{}>{}</option>""".format(e, ' selected="selected"' if (e == (default or a.default)) or (str(e) == str(default or a.default)) else "", _(e)) for e in a.choices)

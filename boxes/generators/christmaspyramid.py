@@ -402,29 +402,25 @@ Note: This pyramid's wheel turns counter-clockwise.
         shrink = math.sin(math.radians(alpha)) * rounded_corner / math.sin(math.radians((180-angle)/2))
         move = 'down'
         for n in range(self.wing_count):
-            self.move(side_len + finger_length, max_width, move, before=True)
-            with self.saved_context():
-                self.edges['e'](side_len - shrink)
-                self.corner(90 - angle)
-                self.corner(90)
-                self.edges['e']((min_width - finger_width)/2)
-                self.corner(-90)
-                self.edges['e'](finger_length)
-                self.corner(90)
-                self.edges['e'](finger_width)
-                self.corner(90)
-                self.edges['e'](finger_length)
-                self.corner(-90)
-                self.edges['e']((min_width - finger_width)/2)
-                self.corner(90)
-                self.corner(90 - angle)
-                self.edges['e'](side_len - shrink)
-                self.corner(angle, rounded_corner)
-                self.edges['e'](max_width - 2*shrink)
-                self.corner(angle, rounded_corner)
-                if self.labels:
-                    self.text('Wing', side_len/2, max_width/2, align="middle center", color=Color.ANNOTATIONS, fontsize=4)
-            self.move(side_len + finger_length, max_width, move, before=False)
+            self.polygonWall([(side_len - shrink),
+                              180 - angle,
+                              (min_width - finger_width)/2,
+                              -90, finger_length,
+                              90,
+                              finger_width,
+                              90,
+                              finger_length,
+                              -90,
+                              (min_width - finger_width)/2,
+                              180 - angle,
+                              side_len - shrink,
+                              (angle, rounded_corner),
+                              max_width - 2*shrink,
+                              (angle, rounded_corner)],
+                             edge="e",
+                             label='Wing', move="down" + (" upsidedown mirror" if (n + 1) % 2 else ""))
+            if (n + 1) % 2:
+                self.moveTo(0, (max_width - min_width - self.thickness))
 
     def render_wood_axles(self):
         move = 'down'

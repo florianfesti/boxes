@@ -703,28 +703,17 @@ Note: This pyramid's wheel turns counter-clockwise.
                     callback=[partial(add_finger_holes), partial(add_window)],
                     )
 
-    def render_candle_holder_arm(self):
+    def candle_holder_arm(self, move=None):
         w = self.candle_base_diameter+self.candle_holder_arm_length
         h = self.side_heights[1]
-        move = 'down right'
-        for n in range(self.edge_count):
-            if n > 0:
-                move = 'right'
-            self.move(w + self.edges['f'].margin()*2, h + self.edges['f'].margin(), move, before=True)
-            self.edges['e'](w-h)
-            self.corner(90)
-            old_fingerjoint_space = self.fingerHolesAt.settings.space
-            self.fingerHolesAt.settings.space = self.thickness*1.4
-            self.edges['d'](h)
-            self.fingerHolesAt.settings.space = old_fingerjoint_space
-            self.corner(90)
-            self.edges['e'](self.candle_holder_arm_length)
-            self.edges['f'](self.candle_base_diameter)
-            self.corner(90)
-            self.corner(90, h)
-            if self.labels:
-                self.text('Candle holder arm', 0, h/2, align="middle center", color=Color.ANNOTATIONS, fontsize=4)
-            self.move(w + self.edges['f'].margin()*2, h + self.edges['f'].margin(), move, before=False)
+        old_fingerjoint_space = self.fingerHolesAt.settings.space
+        self.fingerHolesAt.settings.space = self.thickness*1.4
+        self.polygonWall([w-h, 90, h, 90, self.candle_holder_arm_length, 0, self.candle_base_diameter, 90, 0, (90, h)],
+                         edge="edef", correct_corners=False, label='Candle holder arm', move=move)
+        self.fingerHolesAt.settings.space = old_fingerjoint_space
+
+    def render_candle_holder_arm(self):
+        self.partsMatrix(self.edge_count, self.edge_count, "down", self.candle_holder_arm)
 
     def render_candle_holder_base(self):
         d = self.candle_base_diameter

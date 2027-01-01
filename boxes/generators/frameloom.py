@@ -85,7 +85,7 @@ piece pull together as you weave.
             help="how many shuttles to include")
 
 
-    def frame(self, pin_width, num_warp_threads, frame_thickness, outer_frame_length, foot_attachment_x_offset, move=None):
+    def frame(self, pin_width, num_warp_threads, frame_thickness, outer_frame_length, foot_attachment_x_offset, foot_neck=23, move=None):
 
         min_curve_radius = 0.5
         pin_tip_ratio = 1 / 2.5
@@ -219,18 +219,19 @@ piece pull together as you weave.
         # foot holes
         with self.saved_context():
             holex = self.thickness
-            holey = 23
+            holey = foot_neck
             up = outer_frame_length - holey/2 - pin_area_height - corner_inner_radius/2
             self.rectangularHole(-foot_attachment_x_offset, up, holex, holey)
             self.rectangularHole(foot_attachment_x_offset+pin_area_width, up, holex, holey)
 
         self.move(tw, th, move)
 
-    def foot(self, hole_radius, move=None):
+    def foot(self, hole_radius, neck=23, move=None):
 
-        width = 33
-        height = 40
-        neck = 23
+        extra_r = max(0.0, hole_radius - 4.25)
+        left_overhang = 5 + extra_r
+        width = left_overhang + 2 + neck + 3
+        height = 40 + 2 * extra_r
         cutout_tab_height = 2
         cutout_depth = 0.75 * height
         cutout_angle = 178
@@ -245,11 +246,11 @@ piece pull together as you weave.
         if self.move(tw, th, move, before=True):
             return
 
-        self.moveTo(5 + 2, 3, 90)
+        self.moveTo(left_overhang + 2, 3, 90)
 
         self.edge(self.thickness)
         self.corner(90)
-        self.edge(5)
+        self.edge(left_overhang)
         # body
         self.corner(-90, 2)
         self.edge(height - width/2 - 2)
@@ -277,7 +278,7 @@ piece pull together as you weave.
 
         # hole
         self.corner(90)
-        self.hole(self.thickness + 6.2, -1.3, hole_radius)
+        self.hole(self.thickness + 6.2 + extra_r, -1.3, hole_radius)
 
         self.move(tw, th, move)
 
@@ -323,14 +324,13 @@ piece pull together as you weave.
         # patterns are passed in from bottom to top, so reverse the left pattern
         patterns = [pattern_left, pattern_right[::-1]]
 
-        handle_length = 20
+        handle_width = math.sqrt(4*foot_hole_radius**2 - self.thickness**2)
+        handle_radius = (handle_width)/2
+        handle_length = max(20, handle_radius + 10)
         heddle_height = 18
         heddle_corner_radius = 0.25 * pin_width
         nib_radius = 0.33
         lip_size = 1
-
-        handle_width = math.sqrt(4*foot_hole_radius**2 - self.thickness**2)
-        handle_radius = (handle_width)/2
         pin_area = pin_width * num_warp_threads
         axle_side_length = foot_attachment_x_offset - self.thickness / 2
 
@@ -526,22 +526,26 @@ piece pull together as you weave.
     def render(self):
 
         pin_width = self.warpspacing
-        foot_attachment_x_offset = 8
-        foot_hole_radius = 4.25
+        # Keep the 3 mm defaults (offset 8, frame_thickness 15, hole radius 4.25)
+        # while preserving inner/outer slot margins and clip-on axle cheek width.
+        foot_attachment_x_offset = 6.5 + self.thickness / 2
+        handle_width = math.sqrt(4 * 4.25**2 - 3.0**2) + (self.thickness - 3.0)
+        foot_hole_radius = math.hypot(handle_width, self.thickness) / 2
+        foot_neck = 23 + max(0.0, foot_hole_radius - 4.25)
         num_warp_threads = self.warpthreads
         outer_frame_length = self.outerframelength
-        frame_thickness = 15
+        frame_thickness = 12 + self.thickness
 
         transverse_length = self.warpthreads * pin_width + 2*frame_thickness + 20
 
         if self.includeframe:
-            self.frame(pin_width, num_warp_threads, frame_thickness, outer_frame_length, foot_attachment_x_offset, move="right")
+            self.frame(pin_width, num_warp_threads, frame_thickness, outer_frame_length, foot_attachment_x_offset, foot_neck=foot_neck, move="right")
             with self.saved_context():
-                self.foot(foot_hole_radius, move="up")
-                self.foot(foot_hole_radius, move="up")
+                self.foot(foot_hole_radius, neck=foot_neck, move="up")
+                self.foot(foot_hole_radius, neck=foot_neck, move="up")
                 if self.combpins > 0:
                     self.comb(self.combpins, pin_width, move="up")
-            self.foot(foot_hole_radius, move="right only")
+            self.foot(foot_hole_radius, neck=foot_neck, move="right only")
         else:
             if self.combpins > 0:
                 self.comb(self.combpins, pin_width, move="right")
